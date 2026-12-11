@@ -46,8 +46,8 @@ function Ink({ d, w = 2.2, delay = 0, fill }: { d: string; w?: number; delay?: n
 
 function Art({ id, className, children, box = '0 0 400 400' }: { id: string; className: string; children: ReactNode; box?: string }) {
   return (
-    <svg viewBox={box} className={cn('absolute overflow-visible', className)} aria-hidden="true">
-      <g filter={`url(#${id})`}>{children}</g>
+    <svg viewBox={box} data-art={id} className={cn('absolute overflow-visible', className)} aria-hidden="true">
+      <g>{children}</g>
     </svg>
   );
 }
@@ -192,7 +192,13 @@ function CampusArt({ id }: { id: string }) {
       </Art>
       <Art id={id} className="right-[10%] top-[10%] hidden w-[110px] opacity-60 lg:block" box="0 0 200 260">
         <Ink d="M100 30 C 40 30 20 100 60 140 C 75 155 75 170 75 185 H125 C 125 170 125 155 140 140 C 180 100 160 30 100 30 Z M80 205 H120 M85 225 H115" w={2.4} />
-        <circle cx="100" cy="100" r="30" fill={RED} style={{ animation: 'sk-blink 2.4s ease-in-out infinite', filter: 'blur(12px)' }} />
+        <circle cx="100" cy="100" r="34" fill="url(#bulb-glow)" style={{ animation: 'sk-blink 2.4s ease-in-out infinite' }} />
+        <defs>
+          <radialGradient id="bulb-glow">
+            <stop offset="0" stopColor={RED} />
+            <stop offset="1" stopColor={RED} stopOpacity="0" />
+          </radialGradient>
+        </defs>
       </Art>
     </>
   );
@@ -304,7 +310,7 @@ function CinemaArt({ id }: { id: string }) {
 export function Sketches({ kind }: { kind: WorldKind }) {
   const id = `sk-${kind}`;
   return (
-    <div aria-hidden="true" className="sk pointer-events-none absolute inset-0 -z-[4] overflow-hidden mix-blend-screen">
+    <div aria-hidden="true" className="sk pointer-events-none absolute inset-0 -z-[4] overflow-hidden">
       <Defs id={id} />
       {kind === 'health' && <Health id={id} />}
       {kind === 'ai' && <AIArt id={id} />}

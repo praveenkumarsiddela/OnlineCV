@@ -40,7 +40,6 @@ export function Hero({ ready }: { ready: boolean }) {
   const contentY = useTransform(scrollYProgress, [0, 1], [0, -140]);
   const contentO = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
   const portraitY = useTransform(scrollYProgress, [0, 1], [0, 90]);
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1, 1.15]);
 
   // Pointer parallax layers.
   const mx = useMotionValue(0);
@@ -75,16 +74,17 @@ export function Hero({ ready }: { ready: boolean }) {
       className="relative isolate flex min-h-[100svh] items-end overflow-hidden pb-16 pt-28 md:items-center md:pb-24"
     >
       {/* Background: gradient + 3D scene + streams */}
-      <motion.div aria-hidden="true" style={{ scale: bgScale }} className="absolute inset-0 -z-10">
+      <div aria-hidden="true" className="absolute inset-0 -z-10">
         <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_72%_45%,rgb(139_0_0/0.45),transparent_70%),radial-gradient(50%_50%_at_10%_90%,rgb(229_9_20/0.12),transparent_70%)]" />
         {scene && (
           <Suspense fallback={null}>
             <HeroScene />
           </Suspense>
         )}
-        <DataStreams className="opacity-60 [mask-image:linear-gradient(to_bottom,transparent,black_30%,black_70%,transparent)]" />
+        <DataStreams className="opacity-50" />
+        <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-void to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-void to-transparent" />
-      </motion.div>
+      </div>
 
       {/* Huge outlined monogram behind everything */}
       <motion.div
@@ -102,9 +102,9 @@ export function Hero({ ready }: { ready: boolean }) {
           initial={{ opacity: 0, scale: 1.08, filter: 'blur(14px)' }}
           animate={ready ? { opacity: 1, scale: 1, filter: 'blur(0px)' } : undefined}
           transition={{ duration: 1.6, ease, delay: 0.1 }}
-          className="pointer-events-none absolute inset-x-0 top-12 -z-[5] mx-auto h-[48svh] max-w-md opacity-80 [mask-image:linear-gradient(to_bottom,black_45%,transparent_92%)] md:top-16 md:h-[56svh] md:max-w-lg lg:pointer-events-auto lg:relative lg:top-0 lg:order-2 lg:col-span-5 lg:h-auto lg:max-w-none lg:opacity-100 lg:[mask-image:none]"
+          className="pointer-events-none absolute inset-x-0 top-12 -z-[5] will-change-transform mx-auto h-[48svh] max-w-md opacity-80 [mask-image:linear-gradient(to_bottom,black_45%,transparent_92%)] md:top-16 md:h-[56svh] md:max-w-lg lg:pointer-events-auto lg:relative lg:top-0 lg:order-2 lg:col-span-5 lg:h-auto lg:max-w-none lg:opacity-100 lg:[mask-image:none]"
         >
-          <motion.div style={{ x: layer1x, y: layer1y, rotateY: tiltY, rotateX: tiltX, transformPerspective: 1200 }} className="relative mx-auto aspect-square h-full max-h-[78vh] lg:h-auto lg:w-full">
+          <motion.div style={{ x: layer1x, y: layer1y, rotateY: tiltY, rotateX: tiltX, transformPerspective: 1200 }} className="relative mx-auto aspect-square h-full max-h-[78vh] will-change-transform lg:h-auto lg:w-full">
             {/* Red rim halo + rotating ring */}
             <div aria-hidden="true" className="absolute left-1/2 top-[38%] aspect-square w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(229_9_20/0.55),rgb(139_0_0/0.25)_55%,transparent)] blur-2xl" />
             <svg aria-hidden="true" viewBox="0 0 200 200" className="absolute left-1/2 top-[38%] w-[96%] -translate-x-1/2 -translate-y-1/2 animate-[spin_40s_linear_infinite] opacity-70">
@@ -154,7 +154,7 @@ export function Hero({ ready }: { ready: boolean }) {
         </motion.div>
 
         {/* Copy */}
-        <motion.div style={{ y: contentY, opacity: contentO }} className="relative lg:order-1 lg:col-span-7">
+        <motion.div style={{ y: contentY, opacity: contentO }} className="relative will-change-transform lg:order-1 lg:col-span-7">
           <motion.div initial="hide" animate={show} variants={up(0.2)} className="mb-6 flex flex-wrap items-center gap-3">
             <span className="glass inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs text-white">
               <span className="h-1.5 w-1.5 animate-pulse-red rounded-full bg-crimson" />

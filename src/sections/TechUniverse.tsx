@@ -1,9 +1,10 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { techCategories, type Level, type Tech } from '../content/skills';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { useMediaQuery, useReducedMotionPref } from '../hooks/useMediaQuery';
 import { cn } from '../lib/cn';
+import { usePauseOffscreen } from '../hooks/usePauseOffscreen';
 
 const levelStyle: Record<Level, { dot: string; label: string }> = {
   'Hands-on': { dot: 'bg-crimson shadow-[0_0_10px_#e50914]', label: 'Hands-on' },
@@ -79,8 +80,10 @@ function useGalaxy() {
 
 export function TechUniverse() {
   const narrow = useMediaQuery('(max-width: 899px)');
+  const sectionRef = useRef<HTMLElement>(null);
+  usePauseOffscreen(sectionRef);
   return (
-    <section id="universe" aria-labelledby="universe-title" className="relative overflow-hidden py-28 md:py-40">
+    <section id="universe" ref={sectionRef} aria-labelledby="universe-title" className="relative overflow-hidden py-28 md:py-40">
       <div aria-hidden="true" className="absolute left-1/2 top-1/2 -z-10 h-[1000px] w-[1200px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(139_0_0/0.3),transparent)]" />
       <div className="container-x">
         <SectionHeading

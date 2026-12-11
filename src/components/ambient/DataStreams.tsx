@@ -9,7 +9,7 @@ export function DataStreams({ className }: { className?: string }) {
       {COLS.map((left, i) => (
         <div key={left} className="absolute top-0 h-full w-px bg-gradient-to-b from-transparent via-white/[0.05] to-transparent" style={{ left: `${left}%` }}>
           <span
-            className="absolute left-[-1px] h-24 w-[3px] rounded-full bg-gradient-to-b from-transparent via-crimson to-transparent opacity-70 blur-[0.5px]"
+            className="absolute left-[-1px] h-24 w-[3px] rounded-full bg-gradient-to-b from-transparent via-crimson to-transparent opacity-70 will-change-transform"
             style={{ animation: `stream ${5 + (i % 4) * 1.7}s linear ${-i * 1.3}s infinite` }}
           />
         </div>

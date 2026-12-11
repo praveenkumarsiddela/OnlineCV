@@ -1,6 +1,7 @@
 import { MotionConfig } from 'motion/react';
 import { useCallback, useEffect, useState } from 'react';
 import { installAnchorScroll } from './lib/scroll';
+import { startSmoothScroll } from './lib/smooth';
 import { AmbientLayer } from './components/ambient/AmbientLayer';
 import { Cursor } from './components/motion/Cursor';
 import { Loader } from './components/motion/Loader';
@@ -19,6 +20,7 @@ export default function App() {
   const [ready, setReady] = useState(false);
   const onDone = useCallback(() => setReady(true), []);
   useEffect(() => installAnchorScroll(), []);
+  useEffect(() => startSmoothScroll(), []);
 
   return (
     <MotionConfig reducedMotion="user">

@@ -87,7 +87,7 @@ function Insight() {
           <circle key={i} cx={i * 62 + 20} cy={-h - 40} r="4" fill="#e50914" />
         ))}
       </g>
-      <g fill="url(#w-hatch-w)" stroke="#fff" strokeOpacity=".25" filter="url(#w-sketch)">
+      <g fill="url(#w-hatch-w)" stroke="#fff" strokeOpacity=".25">
         <rect x="120" y="120" width="360" height="220" rx="14" />
         <rect x="1180" y="90" width="300" height="160" rx="14" />
         <path d="M150 300 L210 250 L270 270 L330 200 L400 230 L450 170" fill="none" stroke="#ff3b3b" strokeOpacity=".7" strokeWidth="2" />
@@ -117,7 +117,7 @@ function Enterprise() {
       {towers.map(([x, y, h], i) => {
         const p = iso(x, y, h);
         return (
-          <g key={i} filter="url(#w-sketch)">
+          <g key={i}>
             <polygon points={p.left} fill="#111" stroke="#fff" strokeOpacity=".18" />
             <polygon points={p.left} fill="url(#w-hatch-w)" />
             <polygon points={p.right} fill="#0b0b0b" stroke="#fff" strokeOpacity=".12" />
@@ -163,7 +163,7 @@ function Campus() {
           <rect key={i} x="560" y={470 + i * 16} width="480" height={2 + i * 1.4} fill="#120102" />
         ))}
       </g>
-      <g filter="url(#w-sketch)">
+      <g>
         <path d="M0 600 L160 560 L260 585 L380 520 L470 548 L560 500 L700 590 L900 600 L1040 540 L1130 520 L1220 560 L1360 500 L1480 560 L1600 540 L1600 640 L0 640 Z" fill="#090909" stroke="#ff3b3b" strokeOpacity=".5" />
         <path d="M0 600 L160 560 L260 585 L380 520 L470 548 L560 500 L700 590 L900 600 L1040 540 L1130 520 L1220 560 L1360 500 L1480 560 L1600 540 L1600 640 L0 640 Z" fill="url(#w-hatch)" />
         {/* Saguaro sketches */}
@@ -227,7 +227,7 @@ function Health() {
       <rect width="1600" height="900" fill="url(#w-hex)" />
       <circle cx="1240" cy="300" r="320" fill="url(#w-glow)" opacity=".35" />
       {/* Medical cross built from data blocks */}
-      <g transform="translate(1180 180)" opacity=".85" filter="url(#w-sketch)">
+      <g transform="translate(1180 180)" opacity=".85">
         {[
           [1, 0], [1, 1], [0, 1], [2, 1], [1, 2],
         ].map(([cx, cy], i) => (
@@ -240,7 +240,7 @@ function Health() {
         ))}
       </g>
       <path d={ecg} fill="none" stroke="#e50914" strokeOpacity=".2" strokeWidth="2" />
-      <path d={ecg} fill="none" stroke="#ff3b3b" strokeWidth="3" strokeLinecap="round" strokeDasharray="420 2400" style={{ animation: 'w-ecg 3.2s linear infinite', filter: 'drop-shadow(0 0 6px #e50914)' }} />
+      <path d={ecg} fill="none" stroke="#ff3b3b" strokeWidth="3" strokeLinecap="round" strokeDasharray="420 2400" style={{ animation: 'w-ecg 3.2s linear infinite' }} />
       <g fill="#fff" fillOpacity=".35" fontFamily="JetBrains Mono, monospace" fontSize="14">
         <text x="120" y="760">834 · 999 · 277CA · 835</text>
         <text x="120" y="790">BRONZE → SILVER → GOLD</text>
@@ -279,7 +279,7 @@ function Cinema() {
       </linearGradient>
       <rect width="1600" height="900" fill="url(#w-night)" />
       {/* Big moon disc with sketch hatching */}
-      <g filter="url(#w-sketch)">
+      <g>
         <circle cx="800" cy="250" r="190" fill="#140103" stroke="#ff3b3b" strokeOpacity=".55" strokeWidth="2" />
         <circle cx="800" cy="250" r="190" fill="url(#w-hatch)" />
         <circle cx="800" cy="250" r="160" fill="none" stroke="#ff3b3b" strokeOpacity=".2" />
@@ -294,12 +294,12 @@ function Cinema() {
       {/* Skyline: solid, then hatching, then two loose pencil outlines */}
       <polygon points={skyPts} fill="#080808" />
       <polygon points={skyPts} fill="url(#w-hatch)" opacity=".8" />
-      <g filter="url(#w-sketch)" fill="none" strokeLinejoin="round">
+      <g fill="none" strokeLinejoin="round">
         <polygon points={skyPts} stroke="#ff3b3b" strokeOpacity=".7" strokeWidth="1.6" />
         <polygon points={skyPts} stroke="#fff" strokeOpacity=".25" strokeWidth="1" transform="translate(3 -2)" />
       </g>
       {/* Hero on the tallest roof, cape catching the wind */}
-      <g transform="translate(800 350)" filter="url(#w-sketch)">
+      <g transform="translate(800 350)">
         <path d="M-17 -128 C -8 -80 30 -30 120 -14 C 96 -50 70 -96 17 -128 Z" fill="url(#w-cape)" stroke="#ff8080" strokeWidth="1.2" style={{ transformOrigin: '0 -128px', animation: 'w-cape 3.2s ease-in-out infinite alternate' }} />
         <circle cx="0" cy="-146" r="14" fill="#060606" stroke="#ff3b3b" strokeWidth="1.5" />
         <path d="M-20 -130 L20 -130 L28 -76 L18 -74 L15 0 L4 0 L1 -58 L-1 -58 L-4 0 L-15 0 L-18 -74 L-28 -76 Z" fill="#060606" stroke="#ff3b3b" strokeWidth="1.5" strokeLinejoin="round" />
@@ -315,7 +315,7 @@ function Cinema() {
         return <rect key={i} x={x} y={y} width="6" height="9" fill={i % 5 ? '#fff' : '#e50914'} opacity={i % 3 ? 0.12 : 0.4} />;
       })}
       {/* Comic speed lines from the corners */}
-      <g stroke="#fff" strokeOpacity=".06" filter="url(#w-sketch)">
+      <g stroke="#fff" strokeOpacity=".06">
         {Array.from({ length: 18 }).map((_, i) => (
           <line key={i} x1={i < 9 ? 0 : 1600} y1={i * 50} x2={800} y2={250} />
         ))}

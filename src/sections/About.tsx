@@ -19,7 +19,7 @@ export function About() {
       <motion.div
         aria-hidden="true"
         style={{ x: word }}
-        className="pointer-events-none absolute left-0 top-10 select-none whitespace-nowrap font-display text-[22vw] font-bold leading-none tracking-tighter text-white/[0.025]"
+        className="pointer-events-none absolute left-0 top-10 select-none will-change-transform whitespace-nowrap font-display text-[22vw] font-bold leading-none tracking-tighter text-white/[0.025]"
       >
         DATA · TRUST · SCALE
       </motion.div>
@@ -27,7 +27,7 @@ export function About() {
       <div className="container-x relative grid gap-16 lg:grid-cols-12 lg:gap-10">
         {/* Photos */}
         <div className="relative order-2 h-[560px] sm:h-[680px] lg:order-1 lg:col-span-5 lg:h-[760px]">
-          <motion.figure style={{ y: yBig }} className="absolute left-0 top-0 h-[78%] w-[78%] overflow-hidden rounded-[2rem] metal">
+          <motion.figure style={{ y: yBig }} className="absolute left-0 top-0 h-[78%] w-[78%] overflow-hidden rounded-[2rem] metal will-change-transform">
             <img
               src={photo}
               alt={`Portrait of ${profile.name} in a navy blazer, smiling`}
@@ -41,7 +41,7 @@ export function About() {
             <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-void/80 via-transparent to-transparent" />
             <figcaption className="absolute bottom-5 left-5 kicker !text-white/70">Praveen Siddela</figcaption>
           </motion.figure>
-          <motion.figure style={{ y: ySmall }} className="absolute bottom-0 right-0 h-[46%] w-[52%] overflow-hidden rounded-[1.5rem] border border-crimson/30 shadow-[0_30px_80px_-20px_rgb(229_9_20/0.45)]">
+          <motion.figure style={{ y: ySmall }} className="absolute bottom-0 right-0 h-[46%] w-[52%] will-change-transform overflow-hidden rounded-[1.5rem] border border-crimson/30 shadow-[0_30px_80px_-20px_rgb(229_9_20/0.45)]">
             <img
               src={sketch}
               alt=""

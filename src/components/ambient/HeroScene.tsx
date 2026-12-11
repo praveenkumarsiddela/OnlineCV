@@ -22,12 +22,12 @@ export default function HeroScene() {
 
       let renderer: import('three').WebGLRenderer;
       try {
-        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+        renderer = new THREE.WebGLRenderer({ antialias: window.devicePixelRatio < 1.5, alpha: true, powerPreference: 'high-performance' });
       } catch {
         return; // No WebGL: the CSS background stays.
       }
       const mobile = window.innerWidth < 768;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.5 : 1.75));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.25 : 1.5));
       renderer.setClearColor(0x000000, 0);
       el.appendChild(renderer.domElement);
       renderer.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
@@ -190,14 +190,25 @@ export default function HeroScene() {
       });
       io.observe(el);
 
+      // While the page is scrolling the scene draws every other frame, so the
+      // scroll itself always gets the frame budget. Past the hero it stops.
+      let lastScroll = 0;
+      let frame = 0;
+      const onScroll = () => {
+        lastScroll = performance.now();
+        if (window.scrollY < window.innerHeight * 0.9 && visible && !raf) loop();
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+
       const clock = new THREE.Clock();
       let raf = 0;
       const loop = () => {
-        if (!visible || document.hidden) {
+        if (!visible || document.hidden || window.scrollY > window.innerHeight * 0.9) {
           raf = 0;
           return;
         }
         raf = requestAnimationFrame(loop);
+        if (performance.now() - lastScroll < 160 && frame++ % 2) return;
         const dt = Math.min(clock.getDelta(), 0.05);
         const t = clock.elapsedTime;
         core.rotation.y += dt * 0.08;
@@ -238,6 +249,7 @@ export default function HeroScene() {
         io.disconnect();
         ro.disconnect();
         window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('scroll', onScroll);
         document.removeEventListener('visibilitychange', onVis);
         scene.traverse((o) => {
           const m = o as import('three').Mesh;

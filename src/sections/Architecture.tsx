@@ -6,6 +6,8 @@ import { flows, type ArchFlow, type NodeKind } from '../content/architecture';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { useMediaQuery, useReducedMotionPref } from '../hooks/useMediaQuery';
 import { cn } from '../lib/cn';
+import { getLenis } from '../lib/smooth';
+import { usePauseOffscreen } from '../hooks/usePauseOffscreen';
 
 const kindStyle: Record<NodeKind, { ring: string; dot: string; tag: string }> = {
   source: { ring: 'border-white/25', dot: '#ffffff', tag: 'Source' },
@@ -79,6 +81,7 @@ function FlowView({ flow }: { flow: ArchFlow }) {
   const [expanded, setExpanded] = useState(false);
   const reduced = useReducedMotionPref();
   const ref = useRef<HTMLDivElement>(null);
+  usePauseOffscreen(ref);
   const inView = useInView(ref, { amount: 0.4 });
   const node = flow.nodes[sel];
 
@@ -98,9 +101,11 @@ function FlowView({ flow }: { flow: ArchFlow }) {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setExpanded(false);
     window.addEventListener('keydown', onKey);
     document.body.style.overflow = 'hidden';
+    getLenis()?.stop();
     return () => {
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = '';
+      getLenis()?.start();
     };
   }, [expanded]);
 

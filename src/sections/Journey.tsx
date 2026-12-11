@@ -8,6 +8,7 @@ import { Sketches } from '../components/worlds/Sketches';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { Reveal } from '../components/motion/Reveal';
 import { useActiveSection } from '../hooks/useActiveSection';
+import { usePauseOffscreen } from '../hooks/usePauseOffscreen';
 import { cn } from '../lib/cn';
 
 const ids = chapters.map((c) => `chapter-${c.id}`);
@@ -75,9 +76,9 @@ function ChapterScene({ chapter: c }: { chapter: Chapter }) {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
   // Background drifts slower than the page, scales and fades at the edges.
   const bgY = useTransform(scrollYProgress, [0, 1], ['-8%', '8%']);
-  const bgScale = useTransform(scrollYProgress, [0, 0.5, 1], [1.15, 1.02, 1.12]);
   const bgO = useTransform(scrollYProgress, [0, 0.25, 0.75, 1], [0, 1, 1, 0]);
   const idxY = useTransform(scrollYProgress, [0, 1], [120, -120]);
+  usePauseOffscreen(ref);
 
   return (
     <article
@@ -86,7 +87,7 @@ function ChapterScene({ chapter: c }: { chapter: Chapter }) {
       aria-labelledby={`title-${c.id}`}
       className="relative isolate flex min-h-[100svh] items-center overflow-hidden py-28"
     >
-      <motion.div aria-hidden="true" style={{ y: bgY, scale: bgScale, opacity: bgO }} className="absolute inset-0 -z-10">
+      <motion.div aria-hidden="true" style={{ y: bgY, opacity: bgO }} className="absolute inset-[-6%_0] -z-10 will-change-transform">
         <World kind={c.world} />
         <div className="absolute inset-0 bg-gradient-to-b from-void via-transparent to-void" />
         <div className={cn('absolute inset-0', overlay[c.world])} />
@@ -96,7 +97,7 @@ function ChapterScene({ chapter: c }: { chapter: Chapter }) {
         aria-hidden="true"
         style={{ y: idxY }}
         className={cn(
-          'pointer-events-none absolute -z-[5] select-none font-display text-[42vw] font-bold leading-none tracking-tighter text-transparent opacity-[0.08] [-webkit-text-stroke:1.5px_#e50914] md:text-[30vw]',
+          'pointer-events-none absolute -z-[5] select-none will-change-transform font-display text-[42vw] font-bold leading-none tracking-tighter text-transparent opacity-[0.08] [-webkit-text-stroke:1.5px_#e50914] md:text-[30vw]',
           c.world === 'campus' || c.world === 'cinema' ? 'left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2' : 'right-[-4vw] top-[5vh]',
         )}
       >
@@ -216,7 +217,7 @@ function Chips({ items, center }: { items: string[]; center?: boolean }) {
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
           viewport={{ once: true }}
           transition={{ delay: 0.2 + i * 0.05, duration: 0.6, ease }}
-          className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-xs text-white/80 backdrop-blur"
+          className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-xs text-white/80"
         >
           {t}
         </motion.li>
@@ -236,7 +237,7 @@ function Stats({ c, big }: { c: Chapter; big?: boolean }) {
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ delay: i * 0.1, duration: 0.8 }}
-          className="bg-coal/85 p-5 backdrop-blur md:p-6"
+          className="bg-coal/95 p-5 md:p-6"
         >
           <dt className="sr-only">{s.label}</dt>
           <dd>
@@ -272,7 +273,7 @@ function Layout({ c }: { c: Chapter }) {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8 }}
-              className="mb-8 inline-flex items-center gap-3 rounded-full border border-crimson/50 bg-void/60 px-5 py-2 font-mono text-xs uppercase tracking-[0.3em] text-white backdrop-blur"
+              className="mb-8 inline-flex items-center gap-3 rounded-full border border-crimson/50 bg-void/60 px-5 py-2 font-mono text-xs uppercase tracking-[0.3em] text-white"
             >
               <span className="h-2 w-2 animate-pulse-red rounded-full bg-crimson" /> Now showing
             </motion.p>

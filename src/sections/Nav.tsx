@@ -5,6 +5,7 @@ import { profile } from '../content/profile';
 import { useActiveSection } from '../hooks/useActiveSection';
 import { cn } from '../lib/cn';
 import { scrollToId } from '../lib/scroll';
+import { getLenis } from '../lib/smooth';
 
 export const navItems = [
   { id: 'about', label: 'About' },
@@ -39,12 +40,14 @@ export function Nav() {
     if (!open) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    getLenis()?.stop();
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
     window.addEventListener('keydown', onKey);
     setTimeout(() => firstLink.current?.focus(), 150);
     const toggle = toggleRef.current;
     return () => {
       document.body.style.overflow = prev;
+      getLenis()?.start();
       window.removeEventListener('keydown', onKey);
       toggle?.focus({ preventScroll: true });
     };

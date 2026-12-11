@@ -6,6 +6,7 @@ import { SectionHeading } from '../components/ui/SectionHeading';
 import { Tilt } from '../components/ui/Tilt';
 import { GitHubIcon } from '../components/icons/Brand';
 import { cn } from '../lib/cn';
+import { getLenis } from '../lib/smooth';
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -190,6 +191,7 @@ function ProjectModal({ p, onClose }: { p: Project; onClose: () => void }) {
     const prevFocus = document.activeElement as HTMLElement | null;
     closeRef.current?.focus();
     document.body.style.overflow = 'hidden';
+    getLenis()?.stop();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
       if (e.key === 'Tab' && dialogRef.current) {
@@ -209,6 +211,7 @@ function ProjectModal({ p, onClose }: { p: Project; onClose: () => void }) {
     return () => {
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = '';
+      getLenis()?.start();
       prevFocus?.focus({ preventScroll: true });
     };
   }, [onClose]);

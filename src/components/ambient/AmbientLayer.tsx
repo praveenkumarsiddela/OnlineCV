@@ -17,15 +17,17 @@ export function AmbientLayer() {
     let ty = window.innerHeight / 3;
     let cx = tx;
     let cy = ty;
-    const move = (e: PointerEvent) => {
-      tx = e.clientX;
-      ty = e.clientY;
-    };
+    // The loop runs only while the light is catching up with the pointer.
     const tick = () => {
       cx += (tx - cx) * 0.08;
       cy += (ty - cy) * 0.08;
       if (spot.current) spot.current.style.transform = `translate3d(${cx - 400}px, ${cy - 400}px, 0)`;
-      raf = requestAnimationFrame(tick);
+      raf = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.5 ? requestAnimationFrame(tick) : 0;
+    };
+    const move = (e: PointerEvent) => {
+      tx = e.clientX;
+      ty = e.clientY;
+      if (!raf) raf = requestAnimationFrame(tick);
     };
     window.addEventListener('pointermove', move, { passive: true });
     raf = requestAnimationFrame(tick);
@@ -37,8 +39,8 @@ export function AmbientLayer() {
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-void">
-      <div className="absolute -left-1/4 -top-1/4 h-[80vh] w-[80vw] animate-drift rounded-full bg-[radial-gradient(closest-side,rgb(139_0_0/0.28),transparent)] blur-3xl" />
-      <div className="absolute -bottom-1/4 -right-1/4 h-[70vh] w-[70vw] animate-drift rounded-full bg-[radial-gradient(closest-side,rgb(229_9_20/0.12),transparent)] blur-3xl [animation-delay:-9s]" />
+      <div className="absolute -left-1/4 -top-1/4 h-[80vh] w-[80vw] animate-drift rounded-full bg-[radial-gradient(closest-side,rgb(139_0_0/0.28),transparent)] will-change-transform" />
+      <div className="absolute -bottom-1/4 -right-1/4 h-[70vh] w-[70vw] animate-drift rounded-full bg-[radial-gradient(closest-side,rgb(229_9_20/0.12),transparent)] will-change-transform [animation-delay:-9s]" />
       <div className="grid-lines absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)] opacity-60" />
       {fine && !reduced && (
         <div

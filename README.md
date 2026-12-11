@@ -1,45 +1,48 @@
+# Praveen Kumar Siddela · Portfolio
 
-# Praveen Kumar Siddela - OnlineCV
+A cinematic, interactive portfolio for a Senior Data Engineer, live at
+**https://praveenkumarsiddela.github.io/OnlineCV/**.
 
-Welcome to my online portfolio! This repository contains the code and resources for my personal website that showcases my professional experience, skills, projects, and contact information.
+Built with React 19, TypeScript, Vite, Tailwind CSS 4, Motion and a lazy-loaded
+Three.js scene. It deploys to GitHub Pages with GitHub Actions.
 
-## Table of Contents
-- [Overview](#overview)
-- [Technologies Used](#technologies-used)
-- [Features](#features)
-- [Getting Started](#getting-started)
-- [License](#license)
-- [Contact](#contact)
+## Run it locally
 
-## Overview
-This portfolio website is designed to provide a comprehensive view of my career and technical skills. It includes details about my education, work experience, technical skills, and projects I have worked on.
+```bash
+npm install
+npm run dev        # http://localhost:5173/OnlineCV/
+npm run build      # type-check + production build into dist/
+npm run preview    # serve the production build
+```
 
-## Technologies Used
-- **Frontend:** HTML, CSS, JavaScript, React.js
-- **Backend:** Node.js
-- **Database:** MongoDB
-- **Deployment:** GitHub Pages
+## Where things live
 
-## Features
-- **Responsive Design:** Ensures the website looks great on all devices.
-- **Project Showcase:** Highlights key projects with descriptions and links.
-- **Professional Experience:** Lists my work history and achievements.
-- **Skills Section:** Details my technical and soft skills.
-- **Contact Information:** Provides various ways to get in touch with me.
+| Path | What it holds |
+| --- | --- |
+| `src/content/` | **All text and data.** Profile, career chapters, skills, architecture diagrams, projects and credentials. Edit these files to update the site. |
+| `src/sections/` | One component per page section (Hero, About, Journey, TechUniverse, Architecture, Projects, Credentials, Contact, Nav). |
+| `src/components/ui/` | Reusable UI: magnetic buttons, tilt cards, section headings. |
+| `src/components/motion/` | Animation pieces: reveals, split text, cursor, loader, scroll progress. |
+| `src/components/ambient/` | Background atmosphere and the Three.js hero scene. |
+| `src/components/worlds/` | The custom SVG environment drawn for each company chapter. |
+| `src/styles/index.css` | Design tokens (colours, fonts, easing) and shared utilities. |
+| `src/assets/img/` | Optimised WebP images. |
 
-## Getting Started
-1. Clone the repository: `git clone https://github.com/praveenkumarsiddela/OnlineCV.git`
-2. Navigate to the project directory: `cd OnlineCV`
-3. Install dependencies: `npm install`
-4. Start the development server: `npm start`
-5. Open your browser and visit: `http://localhost:3000`
+## Content notes
 
-## License
-This project is licensed under the MIT License. See the [LICENSE](LICENSE.txt) file for details.
+- Skill levels follow the knowledge base exactly: hands-on, worked with, know the concepts, studied. There are no percentage ratings.
+- Figures marked **staging** or **DEV** come from those environments; the production result is not confirmed.
+- The Oracle extraction framework is credited to a teammate; Praveen's part was the source analysis, early design and runbook.
 
-## Contact
-Praveen Kumar Siddela  
-- Email: [praveenkumarsiddelaasu@gmail.com](mailto:praveenkumarsiddelaasu@gmail.com)  
-- LinkedIn: [Praveen Kumar Siddela](https://www.linkedin.com/in/praveenkumarsiddela/)
--  Portfolio: [Praveen's Portfolio](https://praveenkumarsiddela.github.io/OnlineCV/)
+## Accessibility and performance
 
+- Respects `prefers-reduced-motion`: the 3D scene, cursor, intro and looping animations switch off.
+- Keyboard: skip link, visible focus, arrow keys in tab lists, Escape closes dialogs and the mobile menu.
+- Three.js loads only after first paint, renders only while the hero is visible, and caps the pixel ratio.
+- Images are WebP and lazy-loaded below the fold.
+
+## Deployment
+
+`.github/workflows/static.yml` builds on every pull request and builds and
+deploys on every push to `main`. The Vite `base` is `/OnlineCV/` to match the
+GitHub Pages path. Set `PREVIEW_BASE=./` to build a copy that works from any folder.

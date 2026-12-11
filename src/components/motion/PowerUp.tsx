@@ -17,7 +17,19 @@ interface Burst {
  * speed lines, sparks and a sound-effect word. Purely decorative, so it never
  * blocks links or buttons inside it. Reduced motion gets a soft flash.
  */
-export function PowerUp({ children, className }: { children: ReactNode; className?: string }) {
+export function PowerUp({
+  children,
+  className,
+  words = WORDS,
+  glyph,
+}: {
+  children: ReactNode;
+  className?: string;
+  /** Sound-effect words, used in turn. */
+  words?: string[];
+  /** Optional character the sparks are drawn as, such as + for healthcare. */
+  glyph?: string;
+}) {
   const [bursts, setBursts] = useState<Burst[]>([]);
   const n = useRef(0);
   const reduced = useReducedMotionPref();
@@ -31,13 +43,13 @@ export function PowerUp({ children, className }: { children: ReactNode; classNam
         id: ++n.current,
         x: e.clientX - r.left,
         y: e.clientY - r.top,
-        word: WORDS[n.current % WORDS.length],
+        word: words[n.current % words.length],
         rot: (Math.random() - 0.5) * 24,
       };
       setBursts((s) => [...s.slice(-3), b]);
       setTimeout(() => setBursts((s) => s.filter((x) => x.id !== b.id)), 1400);
     },
-    [],
+    [words],
   );
 
   return (
@@ -86,11 +98,17 @@ export function PowerUp({ children, className }: { children: ReactNode; classNam
                   return (
                     <motion.span
                       key={i}
-                      className="absolute h-2 w-2 rounded-full bg-white shadow-[0_0_12px_#ff2a35]"
+                      className={
+                        glyph
+                          ? 'absolute -translate-x-1/2 -translate-y-1/2 font-display text-2xl font-black leading-none text-white [text-shadow:0_0_12px_#ff2a35]'
+                          : 'absolute h-2 w-2 rounded-full bg-white shadow-[0_0_12px_#ff2a35]'
+                      }
                       initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
                       animate={{ x: Math.cos(a) * d, y: Math.sin(a) * d, opacity: 0, scale: 0.2 }}
                       transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-                    />
+                    >
+                      {glyph}
+                    </motion.span>
                   );
                 })}
                 {/* Sound effect word in a comic burst */}
@@ -100,7 +118,7 @@ export function PowerUp({ children, className }: { children: ReactNode; classNam
                   animate={{ scale: [0, 1.25, 1], rotate: b.rot, opacity: [1, 1, 0] }}
                   transition={{ duration: 1.2, times: [0, 0.25, 1] }}
                 >
-                  <svg width="300" height="190" viewBox="-150 -95 300 190" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+                  <svg width={Math.max(300, b.word.length * 26 + 80)} height="190" viewBox="-150 -95 300 190" preserveAspectRatio="none" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
                     <polygon
                       points={Array.from({ length: 22 })
                         .map((_, i) => {
@@ -114,7 +132,7 @@ export function PowerUp({ children, className }: { children: ReactNode; classNam
                       strokeWidth="4"
                     />
                   </svg>
-                  <span className="relative block whitespace-nowrap font-display text-4xl font-black italic tracking-tight text-white [-webkit-text-stroke:2px_#050505] [paint-order:stroke]">
+                  <span className="relative block whitespace-nowrap font-display text-3xl font-black italic md:text-4xl tracking-tight text-white [-webkit-text-stroke:2px_#050505] [paint-order:stroke]">
                     {b.word}
                   </span>
                 </motion.div>

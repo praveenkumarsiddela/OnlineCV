@@ -36,8 +36,8 @@ export default function App() {
       <main id="main">
         <Hero ready={ready} />
         <About />
-        <Journey />
         <TechUniverse />
+        <Journey />
         <Architecture />
         <Projects />
         <Credentials />

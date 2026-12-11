@@ -73,12 +73,29 @@ export function About() {
           </Reveal>
           <Reveal delay={0.25}>
             <p className="mt-5 max-w-2xl leading-relaxed text-ash">
-              Most recently I built an Azure lakehouse that turned healthcare files into data people could trust. Today I am a {profile.role} at {profile.company}.
+              As Principal Information Systems Analyst at LA County DHS I led an Azure lakehouse that turned healthcare files into data people could trust. Today I am a {profile.role} at {profile.company}.
             </p>
           </Reveal>
 
+          {/* Leadership */}
+          <Reveal delay={0.15} className="mt-14 overflow-hidden rounded-3xl border border-crimson/30 bg-gradient-to-br from-blood/30 via-coal/80 to-coal p-2">
+            <p className="flex items-center gap-3 px-5 pt-5 kicker !text-white">
+              <span className="h-2 w-2 animate-pulse-red rounded-full bg-crimson" /> How I lead
+            </p>
+            <ol className="grid gap-px sm:grid-cols-2">
+              {profile.leadership.map((m, i) => (
+                <li key={m.title} className="group relative rounded-2xl p-5 transition-colors duration-500 hover:bg-crimson/[0.08]">
+                  <span className="font-mono text-xs text-crimson">L-0{i + 1}</span>
+                  <h3 className="mt-3 font-display text-lg font-medium text-white">{m.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-white/70">{m.text}</p>
+                  <span aria-hidden="true" className="absolute bottom-0 left-5 h-px w-0 bg-crimson transition-all duration-700 group-hover:w-[calc(100%-2.5rem)]" />
+                </li>
+              ))}
+            </ol>
+          </Reveal>
+
           {/* Method */}
-          <Reveal delay={0.2} className="glass mt-14 rounded-3xl p-2">
+          <Reveal delay={0.2} className="glass mt-6 rounded-3xl p-2">
             <p className="px-5 pt-5 kicker">How I work</p>
             <ol className="grid gap-px sm:grid-cols-2">
               {profile.method.map((m) => (

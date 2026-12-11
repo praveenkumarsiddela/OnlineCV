@@ -190,7 +190,7 @@ export function Hero({ ready }: { ready: boolean }) {
           </h1>
 
           <motion.div initial="hide" animate={show} variants={up(0.6)} className="mt-2 flex min-h-[1.6em] items-baseline gap-3 font-serif text-[clamp(1.5rem,3.2vw,2.6rem)] italic leading-tight text-white/90">
-            <span className="text-ash not-italic font-sans text-base md:text-lg">builds</span>
+            <span className="text-ash not-italic font-sans text-base md:text-lg">leads</span>
             <span className="relative inline-grid" aria-live="off">
               <AnimatePresence mode="wait">
                 <motion.span
@@ -233,8 +233,8 @@ export function Hero({ ready }: { ready: boolean }) {
               <dd className="mt-1 font-display text-2xl text-white md:text-3xl">{profile.industries.length}</dd>
             </div>
             <div>
-              <dt className="kicker !text-[0.6rem]">Based in</dt>
-              <dd className="mt-1 font-display text-2xl text-white md:text-3xl">USA</dd>
+              <dt className="kicker !text-[0.6rem]">Led as</dt>
+              <dd className="mt-1 font-display text-2xl text-white md:text-3xl">Principal</dd>
             </div>
           </motion.dl>
         </motion.div>

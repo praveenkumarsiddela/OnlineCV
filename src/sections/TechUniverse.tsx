@@ -85,7 +85,7 @@ export function TechUniverse() {
       <div className="container-x">
         <SectionHeading
           id="universe-title"
-          index="03"
+          index="02"
           kicker="Technology galaxy"
           title="The stack,"
           accent="as a galaxy."

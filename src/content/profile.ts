@@ -19,16 +19,35 @@ export const profile = {
   formspree: 'https://formspree.io/f/mldrdebz',
   // Hero rotating lines: industries and practices named in the LinkedIn summary.
   heroLines: [
+    'data teams to go-live',
     'Lakehouse platforms',
     'Medallion architecture',
     'Healthcare data you can trust',
-    'Pipelines that are safe to re-run',
   ],
   tagline:
-    'I design and build cloud data platforms that turn complex, messy sources into trusted, business-ready data.',
+    'I lead cloud data platforms from first design to go-live, and help teams turn complex, messy sources into trusted, business-ready data.',
   // From the LinkedIn summary, shortened.
   summary:
-    'Senior Data Engineer with 6+ years of experience designing and building scalable cloud data platforms and ETL/ELT pipelines across entertainment, healthcare, insurance and AI-driven industries.',
+    'Senior Data Engineer with 6+ years of experience leading and building scalable cloud data platforms and ETL/ELT pipelines across entertainment, healthcare, insurance and AI-driven industries.',
+  // Leadership, from the DHS work in the knowledge base (Principal Information Systems Analyst).
+  leadership: [
+    {
+      title: 'Own it end to end',
+      text: 'At LA County DHS, as Principal Information Systems Analyst, I led pipelines from design and specs through go-live plans and runbooks.',
+    },
+    {
+      title: 'Calm in an incident',
+      text: 'When a run failed, I checked the data history before anyone re-ran it, and fixed the real cause.',
+    },
+    {
+      title: 'Leave the team stronger',
+      text: 'I extended the team’s shared Python library, wrote the wikis, and ran knowledge-transfer sessions for the people taking over.',
+    },
+    {
+      title: 'Set the direction',
+      text: 'I designed a parallel, wave-based orchestration plan and prototype for running every source faster.',
+    },
+  ],
   industries: ['Entertainment', 'Healthcare', 'Insurance', 'AI-driven'],
   // The working method, in Praveen's own words from the knowledge base.
   method: [

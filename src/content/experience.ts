@@ -17,12 +17,6 @@ export interface Role {
   note?: string;
 }
 
-export interface Mission {
-  code: string;
-  title: string;
-  text: string;
-}
-
 export interface Chapter {
   id: string;
   index: string;
@@ -35,7 +29,6 @@ export interface Chapter {
   headline: string;
   story: string;
   stats?: Stat[];
-  missions?: Mission[];
   tech: string[];
 }
 
@@ -51,20 +44,12 @@ export const chapters: Chapter[] = [
     roles: [{ title: 'Senior Data Engineer', period: 'Nov 2026 – Present', location: 'Glendale, California' }],
     headline: 'Building the data behind the stories.',
     story:
-      'I design Silver and Gold models in Snowflake with dbt for Disney’s Marketing Research & Analytics platform, turning Bronze data into analytics-ready, trusted answers about titles, seasons and releases.',
+      'I build Silver and Gold models in Snowflake with dbt for Disney’s Marketing Research & Analytics team, turning raw data about titles, seasons, episodes and releases into one trusted view. I’m also moving legacy Databricks workflows to Snowflake and testing new ways to bring in outside data.',
     stats: [
       { value: 'B → S → G', label: 'multi-layer transformation framework' },
       { value: '4', label: 'IMDb entities modeled: titles, seasons, episodes, release dates' },
       { value: '1', label: 'trusted season-release model for DTR and DTF reporting' },
       { value: 'Databricks → Snowflake', label: 'legacy workflows modernized' },
-    ],
-    missions: [
-      { code: 'M-01', title: 'Silver & Gold in Snowflake', text: 'dbt and SQL models that turn Bronze datasets into analytics-ready structures for R&A.' },
-      { code: 'M-02', title: 'The layer framework', text: 'Standard structures, reusable transformations and shared business logic from Bronze to Gold.' },
-      { code: 'M-03', title: 'IMDb universe', text: 'Titles, seasons, episodes and release dates with keys, relationships and quality checks.' },
-      { code: 'M-04', title: 'One release truth', text: 'A central season-release model and Gold views that align DTR and DTF reporting.' },
-      { code: 'M-05', title: 'Clean the timeline', text: 'Fixes for inconsistencies, historical corrections and content classification, fully traceable.' },
-      { code: 'M-06', title: 'Next-gen ingestion', text: 'Evaluated JSON vs Parquet for WaveMetrix UGC API data on scale, performance and cost.' },
     ],
     tech: ['Snowflake', 'dbt', 'SQL', 'Databricks', 'GitLab', 'Data modeling'],
   },
@@ -77,9 +62,9 @@ export const chapters: Chapter[] = [
     world: 'health',
     years: '2025 – 2026',
     roles: [{ title: 'Principal Information Systems Analyst', period: 'Sep 2025 – Nov 2026', location: 'Los Angeles, California' }],
-    headline: 'Healthcare files, turned into data people trust.',
+    headline: 'Leading healthcare data people trust.',
     story:
-      'On an Azure lakehouse I followed health plan EDI files and clinical documents from Oracle through Bronze, Silver and Gold to reporting, making every load safe to run again.',
+      'As Principal Information Systems Analyst I led the data work on an Azure lakehouse, taking health plan EDI files and clinical documents from Oracle through Bronze, Silver and Gold to reporting. I owned it from design to go-live plans and handed it over through wikis and knowledge-transfer sessions.',
     stats: [
       { value: '1.4M', label: 'members in Gold coverage periods' },
       { value: '57M', label: 'clinical documents rebuilt', note: 'staging · 3.9 TiB in ~29 h' },

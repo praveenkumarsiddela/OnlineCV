@@ -4,6 +4,7 @@ import { ArrowUpRight, MapPin, MousePointerClick } from 'lucide-react';
 import { PowerUp } from '../components/motion/PowerUp';
 import { chapters, type Chapter } from '../content/experience';
 import { World } from '../components/worlds/Worlds';
+import { Sketches } from '../components/worlds/Sketches';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { Reveal } from '../components/motion/Reveal';
 import { useActiveSection } from '../hooks/useActiveSection';
@@ -25,7 +26,7 @@ export function Journey() {
       <div className="container-x pb-10 pt-28 md:pt-40">
         <SectionHeading
           id="journey-title"
-          index="02"
+          index="03"
           kicker="The journey"
           title="Six worlds."
           accent="One craft."
@@ -90,6 +91,7 @@ function ChapterScene({ chapter: c }: { chapter: Chapter }) {
         <div className="absolute inset-0 bg-gradient-to-b from-void via-transparent to-void" />
         <div className={cn('absolute inset-0', overlay[c.world])} />
       </motion.div>
+      <Sketches kind={c.world} />
       <motion.span
         aria-hidden="true"
         style={{ y: idxY }}
@@ -100,16 +102,36 @@ function ChapterScene({ chapter: c }: { chapter: Chapter }) {
       >
         {c.index}
       </motion.span>
-      {c.world === 'cinema' ? (
-        <PowerUp className="container-x relative cursor-crosshair xl:pl-40">
-          <Layout c={c} />
-        </PowerUp>
-      ) : (
-        <div className="container-x relative xl:pl-40">
-          <Layout c={c} />
-        </div>
-      )}
+      <PowerUp className="container-x relative cursor-crosshair xl:pl-40" words={fx[c.world].words} glyph={fx[c.world].glyph}>
+        <Layout c={c} />
+        {c.world !== 'cinema' && (
+          <div className={cn('mt-10 flex', c.world === 'campus' ? 'justify-center' : c.world === 'ai' ? 'lg:justify-end' : '')}>
+            <ClickHint />
+          </div>
+        )}
+      </PowerUp>
     </article>
+  );
+}
+
+// Click effects: a sound-effect word from each industry's own vocabulary.
+const fx: Record<Chapter['world'], { words: string[]; glyph?: string }> = {
+  cinema: {
+    words: ['AVENGERS: DATA ASSEMBLED!', 'PIXAR-PERFECT DATA!', 'MARVEL-OUS MODELS!', 'ESPN-GRADE STATS!', 'HULU: STREAM READY!', 'MAY THE DATA BE WITH YOU!', 'TO GOLD & BEYOND!'],
+    glyph: '★',
+  },
+  health: { words: ['STAT!', 'VITALS: GREEN!', 'CLEAN BILL OF HEALTH!', '835: CLAIM PAID!', 'HIPAA-SAFE!', 'PULSE CHECK OK!', 'DIAGNOSIS: TRUSTED DATA'], glyph: '+' },
+  ai: { words: ['MODEL TRAINED!', 'NEURONS FIRING!', '+30% ACCURACY!', 'VALIDATED!', 'EPOCH COMPLETE!'], glyph: '◆' },
+  campus: { words: ['4.0!', 'FORKS UP!', 'GRADUATED!', 'A+!', 'THESIS APPROVED!'], glyph: '✦' },
+  enterprise: { words: ['MIGRATED TO AZURE!', 'ETL COMPLETE!', 'DEPLOYED!', 'SSIS: SUCCESS!', '20+ DEPTS SERVED!'], glyph: '■' },
+  insight: { words: ['INSIGHT!', 'KPI UP!', 'DRILL DOWN!', 'DASHBOARD LIVE!', 'TRENDING UP!'], glyph: '▲' },
+};
+
+function ClickHint() {
+  return (
+    <p className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-ash">
+      <MousePointerClick className="h-4 w-4 text-crimson" aria-hidden="true" /> Click or tap anywhere in this scene
+    </p>
   );
 }
 
@@ -265,33 +287,9 @@ function Layout({ c }: { c: Chapter }) {
           <div className="mx-auto mt-14 max-w-6xl">
             <Stats c={c} />
           </div>
-          {c.missions && (
-            <ol className="mx-auto mt-10 grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {c.missions.map((m, i) => (
-                <motion.li
-                  key={m.code}
-                  initial={{ opacity: 0, y: 30, rotate: i % 2 ? 1.5 : -1.5 }}
-                  whileInView={{ opacity: 1, y: 0, rotate: i % 2 ? 0.6 : -0.6 }}
-                  whileHover={{ rotate: 0, scale: 1.03, y: -4 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.6, delay: (i % 3) * 0.08, ease }}
-                  className="group relative overflow-hidden rounded-xl border-2 border-white/80 bg-coal p-5 shadow-[6px_6px_0_#e50914]"
-                >
-                  <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(rgb(229_9_20/0.35)_1.2px,transparent_1.4px)] [background-size:10px_10px] opacity-40 transition-opacity group-hover:opacity-80" />
-                  <div className="relative">
-                    <span className="inline-block -rotate-2 bg-crimson px-2 py-0.5 font-mono text-[10px] font-bold tracking-widest text-white">{m.code}</span>
-                    <h4 className="mt-3 font-display text-xl font-bold uppercase italic tracking-tight text-white">{m.title}</h4>
-                    <p className="mt-2 text-sm leading-relaxed text-white/75">{m.text}</p>
-                  </div>
-                </motion.li>
-              ))}
-            </ol>
-          )}
           <div className="mt-10 flex flex-col items-center gap-6">
             <Chips items={c.tech} center />
-            <p className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-ash">
-              <MousePointerClick className="h-4 w-4 text-crimson" aria-hidden="true" /> Click anywhere in this scene
-            </p>
+            <ClickHint />
           </div>
         </div>
       );

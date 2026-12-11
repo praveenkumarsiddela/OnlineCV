@@ -8,8 +8,8 @@ import { scrollToId } from '../lib/scroll';
 
 export const navItems = [
   { id: 'about', label: 'About' },
-  { id: 'journey', label: 'Journey' },
   { id: 'universe', label: 'Stack' },
+  { id: 'journey', label: 'Journey' },
   { id: 'architecture', label: 'Architecture' },
   { id: 'projects', label: 'Projects' },
   { id: 'credentials', label: 'Credentials' },

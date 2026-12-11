@@ -89,7 +89,7 @@ export function TechUniverse() {
           kicker="Technology galaxy"
           title="The stack,"
           accent="as a galaxy."
-          intro="Every tool I use, in one map: eight clusters around the work, with bridges where tools meet in a real pipeline. Hover or tap a star to read how I use it. No percentages."
+          intro="Every tool I use, in one map: eight clusters around the work, with bridges where tools meet in a real pipeline. Hover or tap a star to read how I use it."
         />
         {narrow ? <GalaxyList /> : <Galaxy />}
       </div>

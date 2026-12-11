@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useMotionValue, useScroll, useSpring, useTransform } from 'motion/react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { ArrowRight, Download, Mail } from 'lucide-react';
+import { ArrowRight, Mail } from 'lucide-react';
+import { LinkedInIcon } from '../components/icons/Brand';
 import { profile } from '../content/profile';
 import { ButtonLink } from '../components/ui/Button';
 import { DataStreams } from '../components/ambient/DataStreams';
@@ -103,7 +104,7 @@ export function Hero({ ready }: { ready: boolean }) {
           transition={{ duration: 1.6, ease, delay: 0.1 }}
           className="pointer-events-none absolute inset-x-0 top-12 -z-[5] mx-auto h-[48svh] max-w-md opacity-80 [mask-image:linear-gradient(to_bottom,black_45%,transparent_92%)] md:top-16 md:h-[56svh] md:max-w-lg lg:pointer-events-auto lg:relative lg:top-0 lg:order-2 lg:col-span-5 lg:h-auto lg:max-w-none lg:opacity-100 lg:[mask-image:none]"
         >
-          <motion.div style={{ x: layer1x, y: layer1y, rotateY: tiltY, rotateX: tiltX, transformPerspective: 1200 }} className="relative mx-auto aspect-[4/5] h-full max-h-[78vh] lg:h-auto lg:w-full">
+          <motion.div style={{ x: layer1x, y: layer1y, rotateY: tiltY, rotateX: tiltX, transformPerspective: 1200 }} className="relative mx-auto aspect-square h-full max-h-[78vh] lg:h-auto lg:w-full">
             {/* Red rim halo + rotating ring */}
             <div aria-hidden="true" className="absolute left-1/2 top-[38%] aspect-square w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(229_9_20/0.55),rgb(139_0_0/0.25)_55%,transparent)] blur-2xl" />
             <svg aria-hidden="true" viewBox="0 0 200 200" className="absolute left-1/2 top-[38%] w-[96%] -translate-x-1/2 -translate-y-1/2 animate-[spin_40s_linear_infinite] opacity-70">
@@ -118,7 +119,7 @@ export function Hero({ ready }: { ready: boolean }) {
                 src={portrait}
                 alt={`Portrait of ${profile.name}`}
                 width={900}
-                height={1109}
+                height={872}
                 fetchPriority="high"
                 className="relative h-full w-full object-contain object-bottom [filter:contrast(1.08)_saturate(0.9)_drop-shadow(-18px_0_30px_rgb(229_9_20/0.35))] [mask-image:linear-gradient(to_bottom,black_70%,transparent_98%)]"
               />
@@ -214,8 +215,8 @@ export function Hero({ ready }: { ready: boolean }) {
             <ButtonLink href="#journey" icon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}>
               Enter the story
             </ButtonLink>
-            <ButtonLink href={profile.resume} target="_blank" rel="noopener" variant="ghost" icon={<Download className="h-4 w-4" aria-hidden="true" />}>
-              Résumé
+            <ButtonLink href={profile.linkedin} target="_blank" rel="noopener noreferrer" variant="ghost" icon={<LinkedInIcon className="h-4 w-4" />}>
+              LinkedIn
             </ButtonLink>
             <ButtonLink href="#contact" variant="glass" icon={<Mail className="h-4 w-4" aria-hidden="true" />}>
               Let’s talk

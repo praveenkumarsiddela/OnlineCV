@@ -1,229 +1,336 @@
-import { AnimatePresence, motion, useAnimationFrame, useMotionValue, useTransform, type MotionValue } from 'motion/react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useMemo, useState } from 'react';
 import { techCategories, type Level, type Tech } from '../content/skills';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { useMediaQuery, useReducedMotionPref } from '../hooks/useMediaQuery';
 import { cn } from '../lib/cn';
 
-const ease = [0.16, 1, 0.3, 1] as const;
-
 const levelStyle: Record<Level, { dot: string; label: string }> = {
-  'Hands-on': { dot: 'bg-crimson shadow-[0_0_10px_#e50914]', label: 'Hands-on: built, ran or tested on real data' },
+  'Hands-on': { dot: 'bg-crimson shadow-[0_0_10px_#e50914]', label: 'Hands-on' },
   'Worked with': { dot: 'border-2 border-crimson', label: 'Worked with' },
   Concepts: { dot: 'border border-white/60', label: 'Know the concepts' },
-  Studied: { dot: 'border border-dashed border-white/50', label: 'Studied, not yet used on a project' },
+  Studied: { dot: 'border border-dashed border-white/50', label: 'Studied' },
 };
 
-export function TechUniverse() {
-  const [cat, setCat] = useState(0);
-  const [focus, setFocus] = useState<number | null>(null);
-  const reduced = useReducedMotionPref();
-  const small = useMediaQuery('(max-width: 639px)');
-  const tabsId = useId();
-  const category = techCategories[cat];
-  const shown: Tech = category.items[focus ?? 0];
-  const stage = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState(560);
-  useEffect(() => {
-    const el = stage.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([e]) => setSize(e.contentRect.width));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  const radius = size * 0.375; // matches the r=225 ring in the 600-unit SVG
-  const paused = focus !== null || reduced;
-  // One shared angle drives every item, so labels stay upright and in phase.
-  const rot = useMotionValue(0);
-  useAnimationFrame((_, delta) => {
-    if (!paused) rot.set(rot.get() + delta * 0.00009);
-  });
+// Related tools across clusters get a faint bridge, which makes it a graph.
+const BRIDGES: [string, string][] = [
+  ['Snowflake', 'dbt'],
+  ['dbt', 'Medallion architecture'],
+  ['Databricks', 'PySpark'],
+  ['Delta Lake', 'Medallion architecture'],
+  ['PySpark', 'Azure Synapse'],
+  ['SCD Type 2', 'Delta Lake'],
+  ['Azure Data Factory', 'Key Vault'],
+  ['Apache Spark', 'PySpark'],
+  ['SQL', 'Snowflake'],
+  ['SQL', 'SQL Server'],
+  ['Claude Code', 'GitLab'],
+  ['MCP connectors', 'Azure DevOps & Git'],
+  ['Python', 'AWS Lambda'],
+  ['Tableau', 'Serverless SQL'],
+  ['Data modeling', 'Dimensional modeling'],
+];
 
+const W = 1400;
+const H = 920;
+const CX = W / 2;
+const CY = H / 2;
+
+interface Node {
+  tech: Tech;
+  cat: number;
+  x: number;
+  y: number;
+}
+
+function useGalaxy() {
+  return useMemo(() => {
+    const n = techCategories.length;
+    const hubs = techCategories.map((_, i) => {
+      const a = (i / n) * Math.PI * 2 - Math.PI / 2 + 0.2;
+      return { cat: i, x: CX + Math.cos(a) * 470, y: CY + Math.sin(a) * 300, a };
+    });
+    const nodes: Node[] = [];
+    techCategories.forEach((c, i) => {
+      const h = hubs[i];
+      const k = c.items.length;
+      c.items.forEach((t, j) => {
+        // Fan the satellites outward, away from the core.
+        const spread = Math.PI * 1.35;
+        const a = h.a - spread / 2 + (spread * (j + 0.5)) / k;
+        const r = j % 2 ? 128 : 104;
+        let dx = Math.cos(a) * r;
+        const dy = Math.sin(a) * r * 0.9;
+        // Chips are centred on their point: a star level with its hub must clear the hub's label.
+        const half = ((t.short ?? t.name).length * 7 + 28) / 2;
+        if (Math.abs(dy) < 40) {
+          const need = c.label.length * 5.2 + 18 + half + 8;
+          dx = dx >= 0 ? Math.max(dx, need) : Math.min(dx, -need);
+        }
+        dx = Math.min(Math.max(h.x + dx, half + 12), W - half - 12) - h.x;
+        nodes.push({ tech: t, cat: i, x: h.x + dx, y: h.y + dy });
+      });
+    });
+    const byName = new Map(nodes.map((nd) => [nd.tech.name, nd]));
+    const bridges = BRIDGES.map(([a, b]) => [byName.get(a), byName.get(b)]).filter((p): p is [Node, Node] => !!p[0] && !!p[1]);
+    return { hubs, nodes, bridges };
+  }, []);
+}
+
+export function TechUniverse() {
+  const narrow = useMediaQuery('(max-width: 899px)');
   return (
     <section id="universe" aria-labelledby="universe-title" className="relative overflow-hidden py-28 md:py-40">
-      <div aria-hidden="true" className="absolute left-1/2 top-1/2 -z-10 h-[900px] w-[900px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(139_0_0/0.35),transparent)]" />
+      <div aria-hidden="true" className="absolute left-1/2 top-1/2 -z-10 h-[1000px] w-[1200px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(139_0_0/0.3),transparent)]" />
       <div className="container-x">
         <SectionHeading
           id="universe-title"
           index="03"
-          kicker="Technology universe"
+          kicker="Technology galaxy"
           title="The stack,"
-          accent="in orbit."
-          intro="Grouped by where each tool sits in a data platform. Levels are honest: hands-on means I built, ran or tested it on real data. No percentages."
+          accent="as a galaxy."
+          intro="Every tool I use, in one map: eight clusters around the work, with bridges where tools meet in a real pipeline. Hover or tap a star to read how I use it. No percentages."
         />
-
-        <div className="mt-16 grid gap-10 lg:grid-cols-12 lg:gap-6">
-          {/* Category selector */}
-          <div className="lg:col-span-3">
-            <div role="tablist" aria-label="Technology categories" aria-orientation="vertical" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-2 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
-              {techCategories.map((c, i) => (
-                <button
-                  key={c.id}
-                  role="tab"
-                  id={`${tabsId}-tab-${i}`}
-                  aria-selected={cat === i}
-                  aria-controls={`${tabsId}-panel`}
-                  tabIndex={cat === i ? 0 : -1}
-                  onClick={() => {
-                    setCat(i);
-                    setFocus(null);
-                  }}
-                  onKeyDown={(e) => {
-                    const n = techCategories.length;
-                    const next = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? (i + 1) % n : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? (i - 1 + n) % n : null;
-                    if (next === null) return;
-                    e.preventDefault();
-                    setCat(next);
-                    setFocus(null);
-                    document.getElementById(`${tabsId}-tab-${next}`)?.focus();
-                  }}
-                  className={cn(
-                    'group relative flex shrink-0 items-center gap-3 rounded-2xl px-4 py-3 text-left transition-colors duration-300',
-                    cat === i ? 'text-white' : 'text-ash hover:text-white',
-                  )}
-                >
-                  {cat === i && <motion.span layoutId="tech-tab" className="glass-red absolute inset-0 -z-10 rounded-2xl" transition={{ type: 'spring', stiffness: 300, damping: 30 }} />}
-                  <span className="font-mono text-[10px] text-crimson">0{i + 1}</span>
-                  <span className="whitespace-nowrap font-display text-sm md:text-base">{c.label}</span>
-                </button>
-              ))}
-            </div>
-            <ul className="mt-8 hidden space-y-2 lg:block" aria-label="Legend">
-              {(Object.keys(levelStyle) as Level[]).map((l) => (
-                <li key={l} className="flex items-center gap-3 text-xs text-ash">
-                  <span className={cn('h-2.5 w-2.5 rounded-full', levelStyle[l].dot)} />
-                  {levelStyle[l].label}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Orbit stage */}
-          <div id={`${tabsId}-panel`} role="tabpanel" aria-labelledby={`${tabsId}-tab-${cat}`} className="lg:col-span-6">
-            <div ref={stage} className="relative mx-auto aspect-square w-full max-w-[560px]">
-              {/* Rings */}
-              <svg aria-hidden="true" viewBox="-300 -300 600 600" className="absolute inset-0 h-full w-full">
-                <circle r="225" fill="none" stroke="#fff" strokeOpacity=".08" />
-                <circle r="225" fill="none" stroke="#e50914" strokeOpacity=".5" strokeDasharray="2 14" />
-                <circle r="275" fill="none" stroke="#fff" strokeOpacity=".04" />
-                <circle r="120" fill="none" stroke="#fff" strokeOpacity=".06" />
-              </svg>
-
-              {/* Core */}
-              <div className="absolute left-1/2 top-1/2 z-10 grid h-36 w-36 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-center sm:h-44 sm:w-44">
-                <div aria-hidden="true" className="absolute inset-0 animate-pulse-red rounded-full bg-[radial-gradient(circle_at_35%_30%,#ff4d4d,#8b0000_55%,#1a0002)] shadow-[0_0_80px_-10px_#e50914]" />
-                <div aria-hidden="true" className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_25%,rgb(255_255_255/0.45),transparent_40%)]" />
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={category.id}
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 1.2 }}
-                    transition={{ duration: 0.4 }}
-                    className="relative px-4"
-                  >
-                    <p className="font-mono text-[9px] uppercase tracking-[0.25em] text-white/70">Category</p>
-                    <p className="mt-1 font-display text-sm font-semibold leading-tight text-white sm:text-base">{category.label}</p>
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-
-              {/* Orbiting technologies */}
-              <div className="absolute inset-0">
-                <AnimatePresence mode="popLayout">
-                  {category.items.map((t, i) => (
-                    <OrbitItem
-                      key={category.id + t.name}
-                      t={t}
-                      i={i}
-                      n={category.items.length}
-                      rot={rot}
-                      radius={radius}
-                      on={(focus ?? 0) === i}
-                      small={small}
-                      onFocusItem={setFocus}
-                    />
-                  ))}
-                </AnimatePresence>
-              </div>
-            </div>
-          </div>
-
-          {/* Detail */}
-          <div className="lg:col-span-3 lg:self-center">
-            <p className="mb-4 text-sm leading-relaxed text-ash">{category.blurb}</p>
-            <div id="tech-detail" aria-live="polite" className="glass relative min-h-[200px] overflow-hidden rounded-3xl p-6">
-              <AnimatePresence mode="wait">
-                <motion.div key={category.id + shown.name} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.35 }}>
-                  <p className="kicker">{shown.where}</p>
-                  <h3 className="mt-3 font-display text-2xl font-semibold text-white">{shown.name}</h3>
-                  {shown.level && (
-                    <p className="mt-2 inline-flex items-center gap-2 text-xs text-white/80">
-                      <span className={cn('h-2 w-2 rounded-full', levelStyle[shown.level].dot)} aria-hidden="true" />
-                      {shown.level === 'Concepts' ? 'Know the concepts' : shown.level}
-                    </p>
-                  )}
-                  <p className="mt-4 text-sm leading-relaxed text-ash">{shown.text}</p>
-                </motion.div>
-              </AnimatePresence>
-              <span aria-hidden="true" className="absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-crimson/20 blur-2xl" />
-            </div>
-            <p className="mt-4 text-xs text-ash/70">Hover or tab through the orbit to read about each tool.</p>
-          </div>
-        </div>
+        {narrow ? <GalaxyList /> : <Galaxy />}
       </div>
     </section>
   );
 }
 
-function OrbitItem({
-  t,
-  i,
-  n,
-  rot,
-  radius,
-  on,
-  small,
-  onFocusItem,
-}: {
-  t: Tech;
-  i: number;
-  n: number;
-  rot: MotionValue<number>;
-  radius: number;
-  on: boolean;
-  small: boolean;
-  onFocusItem: (i: number | null) => void;
-}) {
-  const base = (i / n) * Math.PI * 2 - Math.PI / 2;
-  const x = useTransform(rot, (r) => Math.cos(base + r) * radius);
-  const y = useTransform(rot, (r) => Math.sin(base + r) * radius);
+function Legend() {
   return (
-    <motion.div className="absolute left-1/2 top-1/2" style={{ x, y }}>
-      <motion.div
-        initial={{ opacity: 0, scale: 0.3 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.5 }}
-        transition={{ duration: 0.7, delay: i * 0.05, ease }}
-        className="-translate-x-1/2 -translate-y-1/2"
-      >
-        <button
-          type="button"
-          onMouseEnter={() => onFocusItem(i)}
-          onFocus={() => onFocusItem(i)}
-          onClick={() => onFocusItem(i)}
-          onMouseLeave={() => onFocusItem(null)}
-          onBlur={() => onFocusItem(null)}
-          aria-describedby="tech-detail"
-          className={cn(
-            'group relative flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-2 font-display text-xs transition-all duration-300 sm:px-4 sm:text-sm',
-            on ? 'glass-red scale-110 text-white' : 'glass text-white/85 hover:text-white',
-          )}
-        >
-          {t.level && <span className={cn('h-2 w-2 shrink-0 rounded-full', levelStyle[t.level].dot)} aria-hidden="true" />}
-          {small ? (t.short ?? t.name) : t.name}
-        </button>
-      </motion.div>
-    </motion.div>
+    <ul className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Legend">
+      {(Object.keys(levelStyle) as Level[])
+        .filter((l) => l !== 'Studied')
+        .map((l) => (
+          <li key={l} className="flex items-center gap-2 text-xs text-ash">
+            <span className={cn('h-2.5 w-2.5 rounded-full', levelStyle[l].dot)} />
+            {levelStyle[l].label}
+          </li>
+        ))}
+      <li className="flex items-center gap-2 text-xs text-ash">
+        <span className="h-2.5 w-2.5 rounded-full bg-white/70" /> Tool I use
+      </li>
+    </ul>
+  );
+}
+
+function Detail({ t }: { t: Tech | null }) {
+  return (
+    <div aria-live="polite" className="glass min-h-[150px] rounded-3xl p-5">
+      <AnimatePresence mode="wait">
+        {t ? (
+          <motion.div key={t.name} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.25 }}>
+            <p className="kicker">{t.where}</p>
+            <h3 className="mt-2 font-display text-2xl font-semibold text-white">{t.name}</h3>
+            {t.level && (
+              <p className="mt-1 inline-flex items-center gap-2 text-xs text-white/80">
+                <span className={cn('h-2 w-2 rounded-full', levelStyle[t.level].dot)} aria-hidden="true" />
+                {levelStyle[t.level].label}
+              </p>
+            )}
+            <p className="mt-3 text-sm leading-relaxed text-ash">{t.text}</p>
+          </motion.div>
+        ) : (
+          <motion.p key="hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-sm leading-relaxed text-ash">
+            Hover or tab to any star to see where I used it and how.
+          </motion.p>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function Galaxy() {
+  const { hubs, nodes, bridges } = useGalaxy();
+  const reduced = useReducedMotionPref();
+  const [hover, setHover] = useState<Node | null>(null);
+  const [cat, setCat] = useState<number | null>(null);
+  const focusCat = hover?.cat ?? cat;
+  const isLinked = (nd: Node) => !!hover && bridges.some(([a, b]) => (a === hover && b === nd) || (b === hover && a === nd));
+
+  return (
+    <div className="mt-14">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <ul className="flex flex-wrap gap-2" aria-label="Clusters">
+          {techCategories.map((c, i) => (
+            <li key={c.id}>
+              <button
+                type="button"
+                onMouseEnter={() => setCat(i)}
+                onMouseLeave={() => setCat(null)}
+                onFocus={() => setCat(i)}
+                onBlur={() => setCat(null)}
+                className={cn(
+                  'rounded-full border px-3 py-1.5 font-display text-xs transition-colors',
+                  focusCat === i ? 'border-crimson bg-crimson/15 text-white' : 'border-white/10 text-ash hover:text-white',
+                )}
+              >
+                {c.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <Legend />
+      </div>
+
+      <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(ellipse_at_center,#140204,#050505_70%)]" style={{ aspectRatio: `${W} / ${H}` }}>
+        <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" aria-hidden="true">
+          <defs>
+            <radialGradient id="g-core">
+              <stop offset="0" stopColor="#ff4d4d" />
+              <stop offset=".45" stopColor="#8b0000" />
+              <stop offset="1" stopColor="#8b0000" stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id="g-hub">
+              <stop offset="0" stopColor="#e50914" stopOpacity=".45" />
+              <stop offset="1" stopColor="#e50914" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          {/* Star field */}
+          {Array.from({ length: 140 }).map((_, i) => (
+            <circle
+              key={i}
+              cx={(i * 397) % W}
+              cy={(i * 211) % H}
+              r={i % 7 === 0 ? 1.6 : 0.9}
+              fill="#fff"
+              opacity={0.15 + (i % 5) * 0.08}
+              style={reduced ? undefined : { animation: `g-tw ${2 + (i % 5)}s ${(i % 9) * 0.3}s ease-in-out infinite` }}
+            />
+          ))}
+          <ellipse cx={CX} cy={CY} rx="470" ry="300" fill="none" stroke="#fff" strokeOpacity=".07" />
+          <ellipse cx={CX} cy={CY} rx="300" ry="190" fill="none" stroke="#e50914" strokeOpacity=".18" strokeDasharray="2 10" />
+          {/* Core to hub spokes, with data travelling out */}
+          {hubs.map((h) => (
+            <g key={h.cat} opacity={focusCat === null || focusCat === h.cat ? 1 : 0.25} style={{ transition: 'opacity .4s' }}>
+              <path id={`spoke-${h.cat}`} d={`M${CX} ${CY} L${h.x} ${h.y}`} stroke="#e50914" strokeOpacity=".45" strokeWidth="1.2" className={reduced ? undefined : 'dash-flow'} />
+              {!reduced && (
+                <circle r="3" fill="#fff">
+                  <animateMotion dur={`${3 + (h.cat % 3) * 0.6}s`} begin={`-${h.cat * 0.4}s`} repeatCount="indefinite">
+                    <mpath href={`#spoke-${h.cat}`} />
+                  </animateMotion>
+                </circle>
+              )}
+              <circle cx={h.x} cy={h.y} r="70" fill="url(#g-hub)" />
+            </g>
+          ))}
+          {nodes.map((nd, i) => {
+            const h = hubs[nd.cat];
+            const on = focusCat === null || focusCat === nd.cat;
+            return <line key={i} x1={h.x} y1={h.y} x2={nd.x} y2={nd.y} stroke="#fff" strokeOpacity={on ? 0.22 : 0.05} style={{ transition: 'stroke-opacity .4s' }} />;
+          })}
+          {/* Bridges between clusters */}
+          {bridges.map(([a, b], i) => {
+            const hot = hover === a || hover === b;
+            const mx = (a.x + b.x) / 2 + (CY - (a.y + b.y) / 2) * 0.15;
+            const my = (a.y + b.y) / 2 + ((a.x + b.x) / 2 - CX) * 0.15;
+            return (
+              <path
+                key={i}
+                d={`M${a.x} ${a.y} Q${mx} ${my} ${b.x} ${b.y}`}
+                fill="none"
+                stroke={hot ? '#ff3b3b' : '#e50914'}
+                strokeOpacity={hot ? 0.95 : 0.16}
+                strokeWidth={hot ? 2 : 1}
+                strokeDasharray="3 6"
+                className={hot && !reduced ? 'dash-flow' : undefined}
+              />
+            );
+          })}
+          <circle cx={CX} cy={CY} r="120" fill="url(#g-core)" opacity=".55" style={reduced ? undefined : { animation: 'g-pulse 4s ease-in-out infinite', transformOrigin: `${CX}px ${CY}px` }} />
+          <circle cx={CX} cy={CY} r="46" fill="#0b0b0b" stroke="#e50914" strokeWidth="2" />
+          <text x={CX} y={CY + 8} textAnchor="middle" fill="#fff" fontFamily="Space Grotesk Variable, sans-serif" fontSize="24" fontWeight="700">
+            PS
+          </text>
+          <style>{`@keyframes g-tw{0%,100%{opacity:.15}50%{opacity:.8}} @keyframes g-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}`}</style>
+        </svg>
+
+        {hubs.map((h) => (
+          <div
+            key={h.cat}
+            className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 text-center transition-opacity duration-500"
+            style={{ left: `${(h.x / W) * 100}%`, top: `${(h.y / H) * 100}%`, opacity: focusCat === null || focusCat === h.cat ? 1 : 0.3 }}
+          >
+            <span className="block whitespace-nowrap rounded-full border border-crimson/50 bg-void/80 px-3 py-1 font-display text-xs font-semibold uppercase tracking-wider text-white shadow-[0_0_24px_-6px_#e50914] xl:text-sm">
+              {techCategories[h.cat].label}
+            </span>
+          </div>
+        ))}
+
+        {nodes.map((nd, i) => {
+          const on = hover === nd;
+          const dim = focusCat !== null && focusCat !== nd.cat && !isLinked(nd);
+          return (
+            <button
+              key={nd.tech.name}
+              type="button"
+              onMouseEnter={() => setHover(nd)}
+              onMouseLeave={() => setHover(null)}
+              onFocus={() => setHover(nd)}
+              onBlur={() => setHover(null)}
+              aria-describedby="galaxy-detail"
+              className="group absolute -translate-x-1/2 -translate-y-1/2"
+              style={{ left: `${(nd.x / W) * 100}%`, top: `${(nd.y / H) * 100}%`, opacity: dim ? 0.25 : 1, transition: 'opacity .4s' }}
+            >
+              <span
+                className={cn(
+                  'flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-1 font-display text-[11px] transition-colors duration-300 xl:text-xs',
+                  on ? 'bg-crimson text-white shadow-[0_0_24px_#e50914]' : 'bg-void/70 text-white/85 group-hover:text-white',
+                )}
+                style={reduced ? undefined : { animation: `g-float ${4 + (i % 4)}s ${(i % 7) * -0.6}s ease-in-out infinite alternate` }}
+              >
+                <span className={cn('h-2 w-2 shrink-0 rounded-full', nd.tech.level ? levelStyle[nd.tech.level].dot : 'bg-white/70')} aria-hidden="true" />
+                {nd.tech.short ?? nd.tech.name}
+              </span>
+            </button>
+          );
+        })}
+        <style>{`@keyframes g-float{from{transform:translateY(-3px)}to{transform:translateY(3px)}}`}</style>
+
+        <div id="galaxy-detail" className="absolute bottom-4 left-4 w-[300px] max-w-[40%]">
+          <Detail t={hover?.tech ?? null} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* Small screens: each cluster becomes its own mini constellation card. */
+function GalaxyList() {
+  const [sel, setSel] = useState<Tech | null>(null);
+  return (
+    <div className="mt-12 space-y-4">
+      <Legend />
+      <div className="sticky top-20 z-10">
+        <Detail t={sel} />
+      </div>
+      {techCategories.map((c) => (
+        <div key={c.id} className="relative overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(ellipse_at_top_left,#1a0204,#080808_70%)] p-5">
+          <div aria-hidden="true" className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-crimson/25 blur-2xl" />
+          <h3 className="flex items-center gap-2 font-display text-sm font-semibold uppercase tracking-wider text-white">
+            <span className="h-3 w-3 rounded-full bg-crimson shadow-[0_0_12px_#e50914]" /> {c.label}
+          </h3>
+          <p className="mt-1 text-xs text-ash">{c.blurb}</p>
+          <ul className="mt-4 flex flex-wrap gap-2 border-l border-crimson/40 pl-3">
+            {c.items.map((t) => (
+              <li key={t.name}>
+                <button
+                  type="button"
+                  onClick={() => setSel(t)}
+                  className={cn(
+                    'flex items-center gap-2 rounded-full border px-3 py-2 text-xs transition-colors',
+                    sel?.name === t.name ? 'border-crimson bg-crimson text-white' : 'border-white/10 bg-white/[0.04] text-white/85',
+                  )}
+                >
+                  <span className={cn('h-2 w-2 rounded-full', t.level ? levelStyle[t.level].dot : 'bg-white/70')} aria-hidden="true" />
+                  {t.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
   );
 }

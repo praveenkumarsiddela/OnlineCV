@@ -26,6 +26,16 @@ function Defs() {
       <pattern id="w-halftone" width="14" height="14" patternUnits="userSpaceOnUse">
         <circle cx="7" cy="7" r="1.6" fill="#e50914" fillOpacity=".35" />
       </pattern>
+      <filter id="w-sketch" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <pattern id="w-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+        <line x1="0" y1="0" x2="0" y2="9" stroke="#e50914" strokeOpacity=".28" strokeWidth="1" />
+      </pattern>
+      <pattern id="w-hatch-w" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-50)">
+        <line x1="0" y1="0" x2="0" y2="7" stroke="#fff" strokeOpacity=".09" strokeWidth="1" />
+      </pattern>
       <pattern id="w-hex" width="56" height="97" patternUnits="userSpaceOnUse" patternTransform="scale(.7)">
         <path d="M28 0 56 16v32L28 64 0 48V16Zm0 64v33" fill="none" stroke="#fff" strokeOpacity=".06" />
       </pattern>
@@ -77,9 +87,10 @@ function Insight() {
           <circle key={i} cx={i * 62 + 20} cy={-h - 40} r="4" fill="#e50914" />
         ))}
       </g>
-      <g fill="none" stroke="#fff" strokeOpacity=".08">
+      <g fill="url(#w-hatch-w)" stroke="#fff" strokeOpacity=".25" filter="url(#w-sketch)">
         <rect x="120" y="120" width="360" height="220" rx="14" />
         <rect x="1180" y="90" width="300" height="160" rx="14" />
+        <path d="M150 300 L210 250 L270 270 L330 200 L400 230 L450 170" fill="none" stroke="#ff3b3b" strokeOpacity=".7" strokeWidth="2" />
       </g>
       <circle cx="300" cy="230" r="70" fill="none" stroke="#e50914" strokeOpacity=".5" strokeWidth="14" strokeDasharray="260 440" />
       <style>{`@keyframes w-rise{from{transform:scaleY(.05);opacity:0}to{transform:scaleY(1);opacity:1}}`}</style>
@@ -106,9 +117,11 @@ function Enterprise() {
       {towers.map(([x, y, h], i) => {
         const p = iso(x, y, h);
         return (
-          <g key={i}>
-            <polygon points={p.left} fill="#111" stroke="#fff" strokeOpacity=".08" />
-            <polygon points={p.right} fill="#0b0b0b" stroke="#fff" strokeOpacity=".06" />
+          <g key={i} filter="url(#w-sketch)">
+            <polygon points={p.left} fill="#111" stroke="#fff" strokeOpacity=".18" />
+            <polygon points={p.left} fill="url(#w-hatch-w)" />
+            <polygon points={p.right} fill="#0b0b0b" stroke="#fff" strokeOpacity=".12" />
+            <polygon points={p.right} fill="url(#w-hatch)" />
             <polygon points={p.top} fill="#1c1c1c" stroke="#e50914" strokeOpacity=".6" />
             {Array.from({ length: Math.floor(h / 40) }).map((_, k) => (
               <line key={k} x1={x + 8} y1={y - h + 30 + k * 40} x2={x + 52} y2={y - h + 52 + k * 40} stroke="#e50914" strokeOpacity={k % 3 === 0 ? 0.8 : 0.15} strokeWidth="2" />
@@ -150,7 +163,14 @@ function Campus() {
           <rect key={i} x="560" y={470 + i * 16} width="480" height={2 + i * 1.4} fill="#120102" />
         ))}
       </g>
-      <path d="M0 600 L160 560 L260 585 L380 520 L470 548 L560 500 L700 590 L900 600 L1040 540 L1130 520 L1220 560 L1360 500 L1480 560 L1600 540 L1600 640 L0 640 Z" fill="#090909" />
+      <g filter="url(#w-sketch)">
+        <path d="M0 600 L160 560 L260 585 L380 520 L470 548 L560 500 L700 590 L900 600 L1040 540 L1130 520 L1220 560 L1360 500 L1480 560 L1600 540 L1600 640 L0 640 Z" fill="#090909" stroke="#ff3b3b" strokeOpacity=".5" />
+        <path d="M0 600 L160 560 L260 585 L380 520 L470 548 L560 500 L700 590 L900 600 L1040 540 L1130 520 L1220 560 L1360 500 L1480 560 L1600 540 L1600 640 L0 640 Z" fill="url(#w-hatch)" />
+        {/* Saguaro sketches */}
+        {[[220, 640, 1], [1340, 640, 1.3], [1460, 640, 0.8]].map(([x, y, k], i) => (
+          <path key={i} transform={`translate(${x} ${y}) scale(${k})`} d="M0 0 V-120 M0 -70 H-22 V-100 M0 -55 H20 V-90" fill="none" stroke="#ff3b3b" strokeOpacity=".7" strokeWidth="9" strokeLinecap="round" />
+        ))}
+      </g>
       <path d="M0 640 L1600 640 L1600 900 L0 900 Z" fill="#050505" />
       <Floor y={640} opacity={0.45} />
       {/* A few stars */}
@@ -207,7 +227,7 @@ function Health() {
       <rect width="1600" height="900" fill="url(#w-hex)" />
       <circle cx="1240" cy="300" r="320" fill="url(#w-glow)" opacity=".35" />
       {/* Medical cross built from data blocks */}
-      <g transform="translate(1180 180)" opacity=".85">
+      <g transform="translate(1180 180)" opacity=".85" filter="url(#w-sketch)">
         {[
           [1, 0], [1, 1], [0, 1], [2, 1], [1, 2],
         ].map(([cx, cy], i) => (
@@ -230,46 +250,76 @@ function Health() {
   );
 }
 
-/* 06 · Disney: a premiere night. City skyline, searchlights, halftone and a red web. */
+/* Disney: a pencil-sketched comic city at night, a caped hero on the tallest
+   roof, searchlights and a red web of data between the rooftops. Original art;
+   no studio characters or logos. */
 function Cinema() {
   const sky = [
     [0, 640], [70, 600], [70, 520], [130, 520], [130, 580], [190, 580], [190, 460], [230, 430], [270, 460], [270, 600], [330, 600], [330, 500], [400, 500], [400, 560], [470, 560], [470, 400], [520, 380], [570, 400], [570, 590],
-    [640, 590], [640, 470], [700, 470], [700, 540], [760, 540], [760, 350], [800, 320], [840, 350], [840, 560], [900, 560], [900, 480], [980, 480], [980, 600], [1040, 600], [1040, 420], [1100, 420], [1100, 520], [1160, 520], [1160, 380], [1200, 360], [1240, 380], [1240, 580], [1310, 580], [1310, 470], [1380, 470], [1380, 540], [1450, 540], [1450, 440], [1520, 440], [1520, 600], [1600, 600], [1600, 900], [0, 900],
+    [640, 590], [640, 470], [700, 470], [700, 540], [760, 540], [760, 350], [840, 350], [840, 560], [900, 560], [900, 480], [980, 480], [980, 600], [1040, 600], [1040, 420], [1100, 420], [1100, 520], [1160, 520], [1160, 380], [1200, 360], [1240, 380], [1240, 580], [1310, 580], [1310, 470], [1380, 470], [1380, 540], [1450, 540], [1450, 440], [1520, 440], [1520, 600], [1600, 600], [1600, 900], [0, 900],
   ];
-  const roofs = [[230, 430], [520, 380], [800, 320], [1070, 420], [1200, 360], [1485, 440], [365, 500], [670, 470], [940, 480]];
+  const roofs = [[230, 430], [520, 380], [800, 350], [1070, 420], [1200, 360], [1485, 440], [365, 500], [670, 470], [940, 480]];
   const web: string[] = [];
   roofs.forEach((a, i) => roofs.slice(i + 1).forEach((b) => Math.abs(a[0] - b[0]) < 420 && web.push(`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`)));
+  const skyPts = sky.map((p) => p.join(',')).join(' ');
   return (
     <svg className={common} viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <Defs />
       <linearGradient id="w-night" x1="0" x2="0" y1="0" y2="1">
         <stop offset="0" stopColor="#030303" />
-        <stop offset="1" stopColor="#1d0103" />
+        <stop offset="1" stopColor="#2a0204" />
       </linearGradient>
       <linearGradient id="w-beam" x1="0" x2="0" y1="1" y2="0">
-        <stop offset="0" stopColor="#ff4d4d" stopOpacity=".5" />
+        <stop offset="0" stopColor="#ff4d4d" stopOpacity=".45" />
         <stop offset="1" stopColor="#ff4d4d" stopOpacity="0" />
       </linearGradient>
+      <linearGradient id="w-cape" x1="0" x2="1" y1="0" y2="1">
+        <stop offset="0" stopColor="#ff2a35" />
+        <stop offset="1" stopColor="#5a0006" />
+      </linearGradient>
       <rect width="1600" height="900" fill="url(#w-night)" />
-      <rect width="1600" height="900" fill="url(#w-halftone)" opacity=".35" style={{ maskImage: 'linear-gradient(to bottom, transparent, black)' }} />
-      {/* Searchlights */}
-      {[380, 820, 1260].map((x, i) => (
+      {/* Big moon disc with sketch hatching */}
+      <g filter="url(#w-sketch)">
+        <circle cx="800" cy="250" r="190" fill="#140103" stroke="#ff3b3b" strokeOpacity=".55" strokeWidth="2" />
+        <circle cx="800" cy="250" r="190" fill="url(#w-hatch)" />
+        <circle cx="800" cy="250" r="160" fill="none" stroke="#ff3b3b" strokeOpacity=".2" />
+      </g>
+      <rect width="1600" height="900" fill="url(#w-halftone)" opacity=".4" style={{ maskImage: 'linear-gradient(to bottom, transparent 30%, black)' }} />
+      {[380, 1260].map((x, i) => (
         <g key={x} style={{ transformOrigin: `${x}px 640px`, animation: `w-sweep ${7 + i * 1.5}s ${-i * 2}s ease-in-out infinite alternate` }}>
-          <polygon points={`${x - 10},640 ${x + 10},640 ${x + 120},-40 ${x - 120},-40`} fill="url(#w-beam)" />
+          <polygon points={`${x - 10},640 ${x + 10},640 ${x + 130},-40 ${x - 130},-40`} fill="url(#w-beam)" />
         </g>
       ))}
-      <path d={web.join('')} stroke="#e50914" strokeOpacity=".5" strokeWidth="1.2" fill="none" className="dash-flow" />
-      <polygon points={sky.map((p) => p.join(',')).join(' ')} fill="#070707" stroke="#e50914" strokeOpacity=".35" />
+      <path d={web.join('')} stroke="#e50914" strokeOpacity=".55" strokeWidth="1.2" fill="none" className="dash-flow" />
+      {/* Skyline: solid, then hatching, then two loose pencil outlines */}
+      <polygon points={skyPts} fill="#080808" />
+      <polygon points={skyPts} fill="url(#w-hatch)" opacity=".8" />
+      <g filter="url(#w-sketch)" fill="none" strokeLinejoin="round">
+        <polygon points={skyPts} stroke="#ff3b3b" strokeOpacity=".7" strokeWidth="1.6" />
+        <polygon points={skyPts} stroke="#fff" strokeOpacity=".25" strokeWidth="1" transform="translate(3 -2)" />
+      </g>
+      {/* Hero on the tallest roof, cape catching the wind */}
+      <g transform="translate(800 350)" filter="url(#w-sketch)">
+        <path d="M-17 -128 C -8 -80 30 -30 120 -14 C 96 -50 70 -96 17 -128 Z" fill="url(#w-cape)" stroke="#ff8080" strokeWidth="1.2" style={{ transformOrigin: '0 -128px', animation: 'w-cape 3.2s ease-in-out infinite alternate' }} />
+        <circle cx="0" cy="-146" r="14" fill="#060606" stroke="#ff3b3b" strokeWidth="1.5" />
+        <path d="M-20 -130 L20 -130 L28 -76 L18 -74 L15 0 L4 0 L1 -58 L-1 -58 L-4 0 L-15 0 L-18 -74 L-28 -76 Z" fill="#060606" stroke="#ff3b3b" strokeWidth="1.5" strokeLinejoin="round" />
+        <path d="M-12 -112 L0 -100 L12 -112" fill="none" stroke="#ff3b3b" strokeWidth="2" />
+        <ellipse cx="0" cy="2" rx="60" ry="6" fill="#e50914" opacity=".25" />
+      </g>
       {roofs.map(([x, y], i) => (
         <circle key={i} cx={x} cy={y} r="4" fill="#ff3b3b" style={{ animation: `w-twinkle 2s ${i * 0.3}s ease-in-out infinite` }} />
       ))}
-      {/* Windows */}
       {Array.from({ length: 70 }).map((_, i) => {
         const x = 80 + ((i * 137) % 1440);
         const y = 560 + ((i * 53) % 260);
         return <rect key={i} x={x} y={y} width="6" height="9" fill={i % 5 ? '#fff' : '#e50914'} opacity={i % 3 ? 0.12 : 0.4} />;
       })}
-      {/* Film strip */}
+      {/* Comic speed lines from the corners */}
+      <g stroke="#fff" strokeOpacity=".06" filter="url(#w-sketch)">
+        {Array.from({ length: 18 }).map((_, i) => (
+          <line key={i} x1={i < 9 ? 0 : 1600} y1={i * 50} x2={800} y2={250} />
+        ))}
+      </g>
       <g transform="translate(0 830)">
         <rect width="1600" height="70" fill="#0a0a0a" />
         <g style={{ animation: 'w-film 12s linear infinite' }}>
@@ -281,7 +331,7 @@ function Cinema() {
           ))}
         </g>
       </g>
-      <style>{`@keyframes w-sweep{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}} @keyframes w-twinkle{0%,100%{opacity:.3}50%{opacity:1}} @keyframes w-film{to{transform:translateX(-560px)}}`}</style>
+      <style>{`@keyframes w-sweep{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}} @keyframes w-twinkle{0%,100%{opacity:.3}50%{opacity:1}} @keyframes w-film{to{transform:translateX(-560px)}} @keyframes w-cape{from{transform:skewY(0deg) scaleX(1)}to{transform:skewY(-6deg) scaleX(1.08)}}`}</style>
     </svg>
   );
 }

@@ -27,7 +27,6 @@ npm run preview    # serve the production build
 | `src/components/worlds/` | The custom SVG environment drawn for each company chapter. |
 | `src/styles/index.css` | Design tokens (colours, fonts, easing) and shared utilities. |
 | `src/assets/img/` | Optimised WebP images. |
-| `public/files/Praveen_Resume.pdf` | The résumé the site links to. Replace this file to update it. |
 
 ## Content notes
 

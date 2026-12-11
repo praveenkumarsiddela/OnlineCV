@@ -1,5 +1,5 @@
 // Personal details. Sources: LinkedIn profile export, the previous portfolio
-// site and the resume PDF in public/files. Edit here, not in components.
+// site. Edit here, not in components.
 
 export const profile = {
   name: 'Praveen Kumar Siddela',
@@ -11,12 +11,11 @@ export const profile = {
   company: 'The Walt Disney Company',
   location: 'United States',
   experienceLabel: '6+ years',
-  email: 'praveenkumarsiddelaasu@gmail.com',
+  email: 'praveensiddela18@gmail.com',
   phone: '+1 480 919 5206',
   phoneHref: 'tel:+14809195206',
-  linkedin: 'https://www.linkedin.com/in/psiddela05',
+  linkedin: 'https://www.linkedin.com/in/psiddela05/',
   github: 'https://github.com/praveenkumarsiddela',
-  resume: `${import.meta.env.BASE_URL}files/Praveen_Resume.pdf`,
   formspree: 'https://formspree.io/f/mldrdebz',
   // Hero rotating lines: industries and practices named in the LinkedIn summary.
   heroLines: [

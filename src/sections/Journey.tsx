@@ -1,6 +1,7 @@
 import { motion, useScroll, useSpring, useTransform } from 'motion/react';
 import { useRef } from 'react';
-import { ArrowUpRight, MapPin } from 'lucide-react';
+import { ArrowUpRight, MapPin, MousePointerClick } from 'lucide-react';
+import { PowerUp } from '../components/motion/PowerUp';
 import { chapters, type Chapter } from '../content/experience';
 import { World } from '../components/worlds/Worlds';
 import { SectionHeading } from '../components/ui/SectionHeading';
@@ -28,7 +29,7 @@ export function Journey() {
           kicker="The journey"
           title="Six worlds."
           accent="One craft."
-          intro="From analytics dashboards in Hyderabad to healthcare lakehouses in Los Angeles and the entertainment industry today. Scroll through each chapter."
+          intro="From the entertainment industry today, back through healthcare lakehouses in Los Angeles to my first dashboards in Hyderabad. Scroll through each chapter."
         />
       </div>
 
@@ -99,9 +100,15 @@ function ChapterScene({ chapter: c }: { chapter: Chapter }) {
       >
         {c.index}
       </motion.span>
-      <div className="container-x relative xl:pl-40">
-        <Layout c={c} />
-      </div>
+      {c.world === 'cinema' ? (
+        <PowerUp className="container-x relative cursor-crosshair xl:pl-40">
+          <Layout c={c} />
+        </PowerUp>
+      ) : (
+        <div className="container-x relative xl:pl-40">
+          <Layout c={c} />
+        </div>
+      )}
     </article>
   );
 }
@@ -199,7 +206,7 @@ function Chips({ items, center }: { items: string[]; center?: boolean }) {
 function Stats({ c, big }: { c: Chapter; big?: boolean }) {
   if (!c.stats?.length) return null;
   return (
-    <dl className={cn('grid gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10', big ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3')}>
+    <dl className={cn('grid gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10', big ? 'grid-cols-2' : c.stats.length === 4 ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-2 sm:grid-cols-3')}>
       {c.stats.map((s, i) => (
         <motion.div
           key={s.label}
@@ -221,104 +228,106 @@ function Stats({ c, big }: { c: Chapter; big?: boolean }) {
   );
 }
 
-function Highlights({ c, variant = 'list' }: { c: Chapter; variant?: 'list' | 'log' | 'cards' }) {
-  if (variant === 'log')
-    return (
-      <div className="metal overflow-hidden rounded-2xl">
-        <div className="flex items-center gap-2 border-b border-white/5 px-4 py-3">
-          <span className="h-2.5 w-2.5 rounded-full bg-crimson" />
-          <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-          <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-          <span className="ml-3 font-mono text-[11px] text-ash">xtrium/pipeline.log</span>
-        </div>
-        <ol className="space-y-3 p-5 font-mono text-[13px] leading-relaxed">
-          {c.highlights.map((h, i) => (
-            <motion.li
-              key={i}
-              initial={{ opacity: 0, x: -10 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.15 + i * 0.18, duration: 0.5 }}
-              className="flex gap-3 text-white/80"
-            >
-              <span className="shrink-0 text-crimson">[{String(i + 1).padStart(2, '0')}]</span>
-              <span>{h}</span>
-            </motion.li>
-          ))}
-        </ol>
-      </div>
-    );
-  if (variant === 'cards')
-    return (
-      <ol className="grid gap-4 sm:grid-cols-2">
-        {c.highlights.map((h, i) => (
-          <Reveal key={i} delay={i * 0.08} className="glass group relative overflow-hidden rounded-2xl p-5">
-            <span className="font-mono text-xs text-crimson">{String(i + 1).padStart(2, '0')}</span>
-            <p className="mt-2 text-sm leading-relaxed text-white/80">{h}</p>
-            <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px scale-x-0 bg-crimson transition-transform duration-700 group-hover:scale-x-100" />
-          </Reveal>
-        ))}
-      </ol>
-    );
+function Story({ c, className }: { c: Chapter; className?: string }) {
   return (
-    <ul className="space-y-4">
-      {c.highlights.map((h, i) => (
-        <Reveal key={i} delay={i * 0.08} y={16}>
-          <li className="flex gap-4 text-white/80">
-            <span aria-hidden="true" className="mt-2.5 h-1.5 w-1.5 shrink-0 rotate-45 bg-crimson" />
-            <span className="leading-relaxed">{h}</span>
-          </li>
-        </Reveal>
-      ))}
-    </ul>
+    <Reveal className={className}>
+      <p className="font-serif text-3xl italic leading-tight text-white md:text-5xl">{c.headline}</p>
+      <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/75">{c.story}</p>
+    </Reveal>
   );
 }
 
-/* Six layouts, one per world ------------------------------------------- */
+/* Six compositions, one per world ------------------------------------- */
 
 function Layout({ c }: { c: Chapter }) {
   switch (c.world) {
-    case 'insight':
+    case 'cinema':
+      return (
+        <div>
+          <div className="mx-auto max-w-5xl text-center">
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8 }}
+              className="mb-8 inline-flex items-center gap-3 rounded-full border border-crimson/50 bg-void/60 px-5 py-2 font-mono text-xs uppercase tracking-[0.3em] text-white backdrop-blur"
+            >
+              <span className="h-2 w-2 animate-pulse-red rounded-full bg-crimson" /> Now showing
+            </motion.p>
+            <Brand c={c} center />
+            <Story c={c} className="mx-auto mt-10 [&_p]:mx-auto" />
+            <div className="mt-8 flex justify-center">
+              <div className="glass-red rounded-2xl px-6 py-4 text-left">
+                <Roles c={c} />
+              </div>
+            </div>
+          </div>
+          <div className="mx-auto mt-14 max-w-6xl">
+            <Stats c={c} />
+          </div>
+          {c.missions && (
+            <ol className="mx-auto mt-10 grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {c.missions.map((m, i) => (
+                <motion.li
+                  key={m.code}
+                  initial={{ opacity: 0, y: 30, rotate: i % 2 ? 1.5 : -1.5 }}
+                  whileInView={{ opacity: 1, y: 0, rotate: i % 2 ? 0.6 : -0.6 }}
+                  whileHover={{ rotate: 0, scale: 1.03, y: -4 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.6, delay: (i % 3) * 0.08, ease }}
+                  className="group relative overflow-hidden rounded-xl border-2 border-white/80 bg-coal p-5 shadow-[6px_6px_0_#e50914]"
+                >
+                  <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(rgb(229_9_20/0.35)_1.2px,transparent_1.4px)] [background-size:10px_10px] opacity-40 transition-opacity group-hover:opacity-80" />
+                  <div className="relative">
+                    <span className="inline-block -rotate-2 bg-crimson px-2 py-0.5 font-mono text-[10px] font-bold tracking-widest text-white">{m.code}</span>
+                    <h4 className="mt-3 font-display text-xl font-bold uppercase italic tracking-tight text-white">{m.title}</h4>
+                    <p className="mt-2 text-sm leading-relaxed text-white/75">{m.text}</p>
+                  </div>
+                </motion.li>
+              ))}
+            </ol>
+          )}
+          <div className="mt-10 flex flex-col items-center gap-6">
+            <Chips items={c.tech} center />
+            <p className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-ash">
+              <MousePointerClick className="h-4 w-4 text-crimson" aria-hidden="true" /> Click anywhere in this scene
+            </p>
+          </div>
+        </div>
+      );
+    case 'health':
       return (
         <div className="grid items-center gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-6">
+          <div className="lg:col-span-7">
             <Brand c={c} />
-            <Reveal delay={0.1}>
-              <p className="mt-8 font-serif text-3xl italic text-white md:text-4xl">{c.headline}</p>
-              <p className="mt-5 max-w-lg leading-relaxed text-ash">{c.story}</p>
-            </Reveal>
+            <Story c={c} className="mt-8" />
             <div className="mt-8">
               <Roles c={c} />
             </div>
           </div>
-          <div className="space-y-6 lg:col-span-5 lg:col-start-8">
+          <div className="space-y-6 lg:col-span-5">
             <Stats c={c} big />
-            <Highlights c={c} />
             <Chips items={c.tech} />
+            <a href="#architecture" className="group inline-flex items-center gap-2 font-display text-sm text-white">
+              <span className="border-b border-crimson/60 pb-0.5 transition-colors group-hover:border-white">See these pipelines as live diagrams</span>
+              <ArrowUpRight className="h-4 w-4 text-crimson transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+            </a>
           </div>
         </div>
       );
-    case 'enterprise':
+    case 'ai':
       return (
-        <div className="max-w-5xl">
-          <Brand c={c} />
-          <div className="mt-10 grid gap-10 md:grid-cols-[1fr_1.3fr]">
-            <div>
-              <Reveal>
-                <p className="font-serif text-3xl italic text-white md:text-4xl">{c.headline}</p>
-              </Reveal>
-              <div className="relative mt-8 border-l border-crimson/40 pl-6">
-                <Roles c={c} />
-              </div>
-              <Reveal delay={0.1}>
-                <p className="mt-8 leading-relaxed text-ash">{c.story}</p>
-              </Reveal>
+        <div className="grid items-center gap-12 lg:grid-cols-12">
+          <div className="lg:order-2 lg:col-span-6 lg:col-start-7 lg:text-right">
+            <Brand c={c} right />
+            <Story c={c} className="mt-8 lg:[&_p]:ml-auto" />
+            <div className="mt-8 lg:flex lg:justify-end">
+              <Roles c={c} />
             </div>
-            <div className="space-y-6">
-              <Highlights c={c} variant="cards" />
-              <Stats c={c} />
-              <Chips items={c.tech} />
-            </div>
+          </div>
+          <div className="space-y-6 lg:order-1 lg:col-span-5">
+            <Stats c={c} big />
+            <Chips items={c.tech} />
           </div>
         </div>
       );
@@ -336,102 +345,43 @@ function Layout({ c }: { c: Chapter }) {
             4.0
           </motion.p>
           <p className="kicker -mt-2">GPA · M.S. Information Technology</p>
-          <Reveal delay={0.1}>
-            <p className="mx-auto mt-10 max-w-2xl font-serif text-3xl italic text-white md:text-4xl">{c.headline}</p>
-            <p className="mx-auto mt-5 max-w-2xl leading-relaxed text-white/75">{c.story}</p>
-          </Reveal>
-          <div className="glass mx-auto mt-10 grid max-w-3xl gap-6 rounded-3xl p-6 text-left md:grid-cols-2 md:p-8">
+          <Story c={c} className="mx-auto mt-10 [&_p]:mx-auto" />
+          <div className="glass mx-auto mt-10 inline-block rounded-3xl p-6 text-left md:p-8">
             <Roles c={c} />
-            <ul className="space-y-3 text-sm text-white/80">
-              {c.highlights.slice(1).map((h) => (
-                <li key={h} className="flex gap-3">
-                  <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rotate-45 bg-crimson" />
-                  {h}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="mt-8">
-            <Chips items={c.tech} center />
           </div>
         </div>
       );
-    case 'ai':
+    case 'enterprise':
       return (
-        <div className="grid gap-12 lg:grid-cols-12">
-          <div className="space-y-6 lg:order-2 lg:col-span-6 lg:col-start-7 lg:text-right">
-            <Brand c={c} right />
-            <Reveal>
-              <p className="font-serif text-4xl italic text-white md:text-5xl">{c.headline}</p>
-              <p className="mt-5 leading-relaxed text-ash lg:ml-auto lg:max-w-md">{c.story}</p>
-            </Reveal>
-            <div className="lg:flex lg:justify-end">
-              <Roles c={c} />
-            </div>
-          </div>
-          <div className="space-y-6 lg:order-1 lg:col-span-6 lg:self-end">
-            <Highlights c={c} variant="log" />
-            <Stats c={c} big />
-            <Chips items={c.tech} />
-          </div>
-        </div>
-      );
-    case 'health':
-      return (
-        <div>
-          <div className="grid gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <Brand c={c} />
-              <Reveal>
-                <p className="mt-8 max-w-2xl font-serif text-3xl italic text-white md:text-5xl">{c.headline}</p>
-                <p className="mt-5 max-w-xl leading-relaxed text-ash">{c.story}</p>
-              </Reveal>
-              <div className="mt-8">
+        <div className="max-w-5xl">
+          <Brand c={c} />
+          <div className="mt-10 grid items-end gap-10 md:grid-cols-[1.1fr_1fr]">
+            <div>
+              <Story c={c} />
+              <div className="relative mt-8 border-l border-crimson/40 pl-6">
                 <Roles c={c} />
               </div>
             </div>
-            <div className="lg:col-span-5">
+            <div className="space-y-6">
               <Stats c={c} big />
-            </div>
-          </div>
-          <div className="mt-14 grid gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-8">
-              <Highlights c={c} variant="cards" />
-            </div>
-            <div className="space-y-6 lg:col-span-4">
               <Chips items={c.tech} />
-              <a href="#architecture" className="group inline-flex items-center gap-2 font-display text-sm text-white">
-                <span className="border-b border-crimson/60 pb-0.5 transition-colors group-hover:border-white">See these pipelines as live diagrams</span>
-                <ArrowUpRight className="h-4 w-4 text-crimson transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
-              </a>
-              <p className="text-xs leading-relaxed text-ash/80">“Staging” means the run happened in the staging environment; the production result is not confirmed in my records.</p>
             </div>
           </div>
         </div>
       );
-    case 'cinema':
+    case 'insight':
       return (
-        <div className="mx-auto max-w-5xl text-center">
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-            className="mb-8 inline-flex items-center gap-3 rounded-full border border-crimson/50 bg-void/60 px-5 py-2 font-mono text-xs uppercase tracking-[0.3em] text-white backdrop-blur"
-          >
-            <span className="h-2 w-2 animate-pulse-red rounded-full bg-crimson" /> Now showing
-          </motion.p>
-          <Brand c={c} center />
-          <Reveal delay={0.2}>
-            <p className="mt-10 font-serif text-5xl italic text-white md:text-7xl">{c.headline}</p>
-          </Reveal>
-          <Reveal delay={0.3}>
-            <p className="mx-auto mt-8 max-w-2xl text-lg leading-relaxed text-white/80">{c.story}</p>
-          </Reveal>
-          <div className="mt-10 flex justify-center">
-            <div className="glass-red rounded-2xl px-6 py-4 text-left">
+        <div className="grid items-center gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <Brand c={c} />
+            <Story c={c} className="mt-8" />
+            <div className="mt-8">
               <Roles c={c} />
             </div>
+          </div>
+          <div className="space-y-6 lg:col-span-5 lg:col-start-8">
+            <Stats c={c} big />
+            <Chips items={c.tech} />
           </div>
         </div>
       );

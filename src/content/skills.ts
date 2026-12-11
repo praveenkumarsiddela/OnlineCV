@@ -22,6 +22,18 @@ export interface TechCategory {
 
 export const techCategories: TechCategory[] = [
   {
+    id: 'snowflake',
+    label: 'Snowflake & dbt',
+    blurb: 'The modern analytics stack I build on at Disney.',
+    items: [
+      { name: 'Snowflake', level: 'Hands-on', where: 'Disney', text: 'Silver and Gold models for the Marketing Research & Analytics platform.' },
+      { name: 'dbt', level: 'Hands-on', where: 'Disney', text: 'Reusable, tested transformations from Bronze to analytics-ready Gold.' },
+      { name: 'Data modeling', short: 'Modeling', level: 'Hands-on', where: 'Disney, DHS', text: 'Conceptual, logical and physical models, like the IMDb titles, seasons and episodes model.' },
+      { name: 'GitLab', level: 'Worked with', where: 'Disney', text: 'Version control and merge request workflows for every model change.' },
+      { name: 'Databricks', level: 'Worked with', where: 'Disney', text: 'Legacy workflows I helped modernize toward a Snowflake-centric architecture.' },
+    ],
+  },
+  {
     id: 'lakehouse',
     label: 'Azure Lakehouse',
     blurb: 'The platform I built on at LA County DHS, from landing zone to serving layer.',
@@ -56,7 +68,6 @@ export const techCategories: TechCategory[] = [
       { name: 'SCD Type 2', short: 'SCD2', level: 'Hands-on', where: 'LA County DHS', text: 'Silver keeps the history of every enrollment status change.' },
       { name: 'Metadata-driven design', short: 'Metadata', level: 'Hands-on', where: 'LA County DHS', text: 'Mapping files decide what a notebook reads, so a new field is a config change.' },
       { name: 'X12 EDI', short: 'EDI', level: 'Hands-on', where: 'LA County DHS', text: '834 enrollment, plus 999, 277CA and 835 claim files mapped to Bronze.' },
-      { name: 'Data modeling', short: 'Modeling', level: 'Hands-on', where: 'LA County DHS', text: 'Coverage periods joined from monthly records and linked to patient IDs.' },
       { name: 'Dimensional modeling', short: 'Dimensional', level: 'Concepts', where: 'Concepts', text: 'Understood and applied in design discussions.' },
     ],
   },
@@ -96,7 +107,17 @@ export const techCategories: TechCategory[] = [
       { name: 'SQL Server', where: 'Accenture', text: 'Procedures, triggers and functions for 20+ departments.' },
       { name: 'MySQL', where: 'Insurance project', text: 'Relational design with procedures and triggers for policies and claims.' },
       { name: 'React', where: 'Projects', text: 'Front ends for the course and insurance management systems, and this site.' },
-      { name: 'Databricks', level: 'Studied', where: 'Studied', text: 'Studied the platform; not yet used on a project.' },
+    ],
+  },
+  {
+    id: 'ai',
+    label: 'AI Toolkit',
+    blurb: 'The AI assistants and connectors in my daily engineering workflow.',
+    items: [
+      { name: 'Claude', where: 'Daily workflow', text: 'Pairing on code, design and docs: I direct the work, then run, test and correct it.' },
+      { name: 'Claude Code', short: 'Claude Code', where: 'Daily workflow', text: 'Agentic coding in the terminal and the cloud, including this website.' },
+      { name: 'Cursor', where: 'Daily workflow', text: 'AI-native editor for fast, reviewed changes.' },
+      { name: 'MCP connectors', short: 'MCP', where: 'Daily workflow', text: 'Model Context Protocol servers that connect assistants to tools like GitHub, Drive and docs.' },
     ],
   },
 ];

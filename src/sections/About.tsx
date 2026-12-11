@@ -3,8 +3,8 @@ import { useRef } from 'react';
 import { profile } from '../content/profile';
 import { Reveal } from '../components/motion/Reveal';
 import { SplitText } from '../components/motion/SplitText';
-import nightPhoto from '../assets/img/about-night.webp';
-import cityPhoto from '../assets/img/about-city.webp';
+import photo from '../assets/img/about-photo.webp';
+import sketch from '../assets/img/about-sketch.webp';
 
 export function About() {
   const ref = useRef<HTMLElement>(null);
@@ -29,29 +29,29 @@ export function About() {
         <div className="relative order-2 h-[560px] sm:h-[680px] lg:order-1 lg:col-span-5 lg:h-[760px]">
           <motion.figure style={{ y: yBig }} className="absolute left-0 top-0 h-[78%] w-[78%] overflow-hidden rounded-[2rem] metal">
             <img
-              src={nightPhoto}
-              alt={`${profile.firstName} standing under evening lights at an outdoor plaza`}
+              src={photo}
+              alt={`Portrait of ${profile.name} in a navy blazer, smiling`}
               loading="lazy"
               decoding="async"
               width={1100}
-              height={1467}
-              className="h-full w-full object-cover [filter:grayscale(0.55)_contrast(1.1)_brightness(0.85)]"
+              height={1100}
+              className="h-full w-full object-cover object-top [filter:grayscale(0.35)_contrast(1.08)_brightness(0.9)]"
             />
-            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-tr from-blood/60 via-transparent to-crimson/20 mix-blend-multiply" />
+            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-tr from-blood/50 via-transparent to-crimson/15 mix-blend-multiply" />
             <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-void/80 via-transparent to-transparent" />
-            <figcaption className="absolute bottom-5 left-5 kicker !text-white/70">Off the clock</figcaption>
+            <figcaption className="absolute bottom-5 left-5 kicker !text-white/70">Praveen Siddela</figcaption>
           </motion.figure>
           <motion.figure style={{ y: ySmall }} className="absolute bottom-0 right-0 h-[46%] w-[52%] overflow-hidden rounded-[1.5rem] border border-crimson/30 shadow-[0_30px_80px_-20px_rgb(229_9_20/0.45)]">
             <img
-              src={cityPhoto}
-              alt={`${profile.firstName} smiling under bright city lights at night`}
+              src={sketch}
+              alt=""
               loading="lazy"
               decoding="async"
               width={1000}
-              height={1023}
-              className="h-full w-full object-cover [filter:grayscale(0.3)_contrast(1.05)]"
+              height={1000}
+              className="h-full w-full object-cover object-top"
             />
-            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-blood/50 to-transparent mix-blend-multiply" />
+            <figcaption className="absolute bottom-3 left-4 font-mono text-[10px] uppercase tracking-[0.2em] text-white/60">Red pencil study</figcaption>
           </motion.figure>
           <div aria-hidden="true" className="absolute -left-6 top-1/3 h-40 w-40 rounded-full bg-crimson/25 blur-3xl" />
         </div>

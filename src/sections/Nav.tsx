@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
-import { Download } from 'lucide-react';
+import { LinkedInIcon } from '../components/icons/Brand';
 import { profile } from '../content/profile';
 import { useActiveSection } from '../hooks/useActiveSection';
 import { cn } from '../lib/cn';
@@ -101,12 +101,12 @@ export function Nav() {
 
           <div className="flex items-center gap-2">
             <a
-              href={profile.resume}
+              href={profile.linkedin}
               target="_blank"
-              rel="noopener"
+              rel="noopener noreferrer"
               className="hidden items-center gap-2 rounded-full border border-crimson/40 bg-crimson/10 px-4 py-2 text-sm text-white transition-colors hover:bg-crimson hover:text-white md:inline-flex"
             >
-              <Download className="h-4 w-4" aria-hidden="true" /> Résumé
+              <LinkedInIcon className="h-4 w-4" /> LinkedIn
             </a>
             <button
               ref={toggleRef}
@@ -168,12 +168,12 @@ export function Nav() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.5 }}
-              href={profile.resume}
+              href={profile.linkedin}
               target="_blank"
-              rel="noopener"
+              rel="noopener noreferrer"
               className="relative mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-crimson px-6 py-4 font-display text-white"
             >
-              <Download className="h-4 w-4" aria-hidden="true" /> Download résumé
+              <LinkedInIcon className="h-4 w-4" /> Connect on LinkedIn
             </motion.a>
           </motion.div>
         )}

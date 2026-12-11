@@ -1,6 +1,6 @@
 import { motion } from 'motion/react';
 import { useState, type FormEvent } from 'react';
-import { ArrowUpRight, Check, Download, Loader2, Mail, Send } from 'lucide-react';
+import { ArrowUpRight, Check, Loader2, Mail, Send } from 'lucide-react';
 import { profile } from '../content/profile';
 import { navItems } from './Nav';
 import { Magnetic } from '../components/ui/Magnetic';
@@ -81,20 +81,11 @@ export function Contact() {
                   </a>
                 </Magnetic>
               ))}
-              <Magnetic strength={0.3}>
-                <a
-                  href={profile.resume}
-                  target="_blank"
-                  rel="noopener"
-                  className="inline-flex h-14 items-center gap-2 rounded-full border border-white/15 bg-white/[0.03] px-6 font-display text-sm text-white transition-colors hover:border-crimson hover:bg-crimson"
-                >
-                  <Download className="h-4 w-4" aria-hidden="true" /> Résumé (PDF)
-                </a>
-              </Magnetic>
             </Reveal>
             <Reveal delay={0.2}>
               <p className="text-sm text-ash">
-                Or call <a href={profile.phoneHref} className="text-white underline decoration-crimson/60 underline-offset-4 hover:decoration-crimson">{profile.phone}</a> · {profile.location}
+                Based in the {profile.location}. Connect on{' '}
+                <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="text-white underline decoration-crimson/60 underline-offset-4 hover:decoration-crimson">LinkedIn</a>.
               </p>
             </Reveal>
           </div>
